@@ -1,0 +1,15 @@
+// The street as a person uses it: it opens by itself, every key of the box does what it says, a save in the rain comes back wet, and no module or driver complains.
+process.env.PAGE = 'dist/surfaces.html'; const path = require('path'), { play } = require('../../tests/play.cjs');
+play(async ({ browser, ev, ok, key, shot }) => {
+  { // nothing is stepped by hand here: the page runs on its own clock, from the title into the game
+    const p = await browser.newPage({ viewport: { width: 640, height: 360 } }), bad = []; p.on('pageerror', (e) => bad.push(String(e.stack || e).slice(0, 300))); await p.goto('file://' + path.join(__dirname, '../../dist/surfaces.html')); await p.waitForFunction('window.ready || window.err', null, { timeout: 90000 });
+    await p.keyboard.press('Enter'); const t0 = await p.evaluate(() => g.t); for (let i = 0; i < 40 && !(await p.evaluate(() => !ui.screen && g.t > 0.3)); i++) { await p.waitForTimeout(400); if (i % 5 === 4) await p.keyboard.press('Enter'); }
+    const r = await p.evaluate(() => ({ t: g.t, screen: ui.screen?.id || ui.screen, err: window.err || null, errs: Object.keys(g.errs || {}) })); ok(r.t > t0 && !r.screen && !r.err && !r.errs.length && !bad.length, 'it starts for a person and runs by itself ' + JSON.stringify(r) + bad); await p.close();
+  }
+  await ev(() => { api.newGame(); step(60); window.gl0 = () => { window.nodraw = false; step(1); window.nodraw = true; return gfx.gl.getError(); }; }); const see = () => ev(() => ({ show: g.aged.show, x: Math.round(g.player.x), age: [...g.world.buildings.values()].slice(0, 9).map((b) => +g.aged.age(b, 0, 0).toFixed(2)), rain: g.flags.weather.rain, hour: g.hour, level: gfx.level, saved: g.serialize().mods?.row, err: gl0() }));
+  const all = [await see()]; for (const k of [1, 2, 3, 4, 5]) { await key('Digit' + k); await ev(() => step(90)); all.push(await see()); } const [a, show, next, years, rain, time] = all;
+  ok(a.show && !show.show, '1 shows it as before'); ok(next.x - a.x === 36, '2 goes on to the next houses ' + (next.x - a.x)); ok(years.age.every((v) => v === 0) && a.age.some((v) => v === 1), '3 makes all of them equally old ' + years.age); ok(rain.rain > 0.5 && !a.rain, '4 makes it rain'); ok(time.hour === 17.6, '5 turns the clock ' + time.hour); ok(all.every((r) => !r.err), 'and the driver has no complaint');
+  await key('Digit1'); for (const k of [6, 6, 8, 8]) await key('Digit' + k); const lv = []; for (let i = 0; i < 4; i++) { await key('Digit7'); lv.push((await see()).err); } ok(lv.every((e) => !e), '6, 7 and 8 work at every level ' + lv);
+  for (let i = 0; i < 5; i++) { await key('Digit2'); await ev(() => step(50)); } ok((await see()).x === a.x, 'the last houses lead back to the first');
+  const back = await ev(() => { step(60 * 12); const was = g.aged.soak, d = JSON.parse(JSON.stringify(g.serialize())); g.aged.soak = 0; g.restore(d); g.aged.scene(0); return { was, now: g.aged.soak, err: gl0() }; }); ok(back.was > 0.3 && Math.abs(back.now - back.was) < 0.02 && !back.err, 'a save in the rain comes back as wet as it was ' + JSON.stringify(back)); await shot('surfaces');
+});

@@ -1,0 +1,11 @@
+// The demo's achievements in the running game: earned through real events, shown on a card and in the list, kept across games.
+const { play } = require('../play.cjs');
+play(async ({ ev, step, ok, key, shot }) => {
+  await ev(() => { localStorage.removeItem(Object.keys(localStorage).find((k) => k.endsWith('.achievements')) || ''); trophies.cabinet.reset(); api.newGame(); step(60); g.flags.noFoes = true; g.foes = []; window.won = []; g.bus.on('achievement', (e) => won.push(e.id)); });
+  ok(await ev(() => { for (let i = 0; i < 50; i++) { const d = g.spawnFoe(g.player.x + 3, g.player.y); g.kill(d, 'melee', 0); } step(2); return won.join(); }) === 'crowd', 'fifty is a crowd'); await step(40); await shot('achievement-card');
+  ok(await ev(() => { g.bus.emit('campClear', { camp: 'yard', quiet: false }); step(2); return trophies.has('yard') && !trophies.has('ghost'); }), 'the loud way earns one'); ok(await ev(() => { const b = (id) => g.bus.emit('enterBuilding', { b: { id } }); for (let i = 0; i < 20; i++) b(7); const one = trophies.has('doors'); for (let i = 0; i < 8; i++) b(i); return !one && trophies.has('doors'); }), 'the same house again does not count');
+  await ev(() => { ui.closeAll(); trophies.open(); step(3); }); await shot('achievement-list'); ok(await ev(() => ui.screen.id === 'achievements'), 'there is a list'); for (let i = 0; i < 14; i++) await key('ArrowDown'); await shot('achievement-secret'); await key('Escape'); ok(await ev(() => !ui.screen), 'which closes');
+  ok(await ev(() => { ui.pause(); step(3); return g.menuRows.flatMap((f) => f()).some(([l, n]) => l === 'Achievements' && /^3 of/.test(n)); }), 'the pause menu counts them'); await shot('screen-pause'); await ev(() => ui.closeAll());
+  ok(await ev(() => { g.save(); step(2); api.newGame(); step(30); return trophies.has('crowd') && trophies.cabinet.progress(trophies.cabinet.list?.find((a) => a.id === 'days') || { id: 'days', n: 3 })[0] === 0; }), 'a new game keeps what was earned and starts counting anew'); ok(await ev(() => { const n = won.length; g.bus.emit('campClear', { camp: 'yard', quiet: false }); step(2); return won.length === n; }), 'nothing is earned twice');
+  ok(await ev(() => { trophies.cabinet.reset(); api.load(); step(5); return trophies.has('crowd') && trophies.has('yard'); }), 'a save brings its own to a new computer');
+});

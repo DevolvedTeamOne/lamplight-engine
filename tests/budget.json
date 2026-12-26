@@ -1,0 +1,86 @@
+{
+ "about": "How much code each part of the game may run in one frame, in steps. A million are about one millisecond on a cloud computer, and 60 frames a second leave 16.7 for everything. See tests/play/budget.cjs.",
+ "others": 250000,
+ "scenes": {
+  "street": {
+   "frame": 2670000,
+   "worst": 9540000,
+   "draws": 93,
+   "upload": 60000,
+   "parts": {
+    "modules/routines": 1340000,
+    "modules/atmosphere": 820000
+   }
+  },
+  "crowd": {
+   "frame": 5240000,
+   "worst": 14080000,
+   "draws": 210,
+   "upload": 450000,
+   "parts": {
+    "modules/routines": 1540000,
+    "modules/atmosphere": 910000,
+    "src/light": 780000,
+    "src/world": 440000,
+    "src/parts": 330000,
+    "src/actors": 270000
+   }
+  },
+  "fire": {
+   "frame": 7340000,
+   "worst": 19980000,
+   "draws": 359,
+   "upload": 1100000,
+   "parts": {
+    "modules/routines": 2150000,
+    "modules/atmosphere": 1840000,
+    "src/light": 1380000,
+    "src/util": 700000,
+    "src/parts": 400000,
+    "src/world": 260000
+   }
+  },
+  "drive": {
+   "frame": 3280000,
+   "worst": 8150000,
+   "draws": 140,
+   "upload": 210000,
+   "parts": {
+    "modules/routines": 1750000,
+    "modules/atmosphere": 980000
+   }
+  },
+  "all": {
+   "frame": 7890000,
+   "worst": 15200000,
+   "draws": 379,
+   "upload": 1080000,
+   "parts": {
+    "modules/routines": 2350000,
+    "modules/atmosphere": 1980000,
+    "src/light": 1300000,
+    "src/util": 560000,
+    "src/world": 420000,
+    "src/parts": 320000
+   }
+  },
+  "smash": {
+   "frame": 15870000,
+   "worst": 23470000,
+   "draws": 791,
+   "upload": 2240000,
+   "parts": {
+    "modules/loose": 6100000,
+    "modules/atmosphere": 2070000,
+    "src/light": 1370000,
+    "modules/routines": 1330000,
+    "src/util": 1290000,
+    "src/world": 1110000,
+    "src/flora": 690000,
+    "modules/reactions": 530000,
+    "src/mesh": 500000,
+    "src/parts": 320000
+   }
+  }
+ }
+}

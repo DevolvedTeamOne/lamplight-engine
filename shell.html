@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title><!--NAME--></title>
+<!--HEAD-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#0b0d14;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated;cursor:none;outline:none;touch-action:none}
+.err{position:fixed;inset:0;display:grid;place-content:center;color:#d3dae2;font:16px/1.5 monospace;padding:32px;text-align:center;background:#0b0d14}
+#s{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#d3dae2;background:#0b0d14;font-family:monospace;transition:opacity .5s;pointer-events:none}
+#s b{font-size:clamp(28px,5vw,60px)}
+#s u{width:180px;height:4px;background:#263040;position:relative;overflow:hidden}
+#s u:after{content:"";position:absolute;inset:0;width:40%;background:#f0a83c;animation:l 1.1s infinite linear}
+@keyframes l{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+</style></head>
+<body><canvas id="c" tabindex="0"></canvas><div id="s"><b><!--NAME--></b><u></u></div>
+<!--PACKS-->
+<script>window.__game=function(){/*GAME*/
+}</script><script>requestAnimationFrame(function(){setTimeout(function(){try{__game()}catch(e){window.err=String(e&&e.stack||e);var d=document.createElement('div');d.className='err';d.textContent='The game could not start: '+(e&&e.message||e);document.body.appendChild(d);throw e}},40)})</script>
+<!--LICENSES--></body></html>

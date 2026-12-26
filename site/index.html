@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{{name}}: a retro engine for open worlds</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free, open-source engine for isometric open-world games with a retro look. Runs in the browser, builds into one file, made to be used by people and by AI.">
+<meta property="og:title" content="{{name}}"><meta property="og:description" content="Free, open-source engine for isometric open-world games with a retro look."><meta property="og:image" content="{{address}}img/front.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:big;src:url(fonts/jersey-20-latin-400-normal.woff2)}
+@font-face{font-family:slab;font-weight:600;src:url(fonts/zilla-slab-latin-600-normal.woff2)}
+@font-face{font-family:slab;font-weight:700;src:url(fonts/zilla-slab-latin-700-normal.woff2)}
+:root{--night:#0b0d14;--deep:#141a24;--line:#263040;--text:#d3dae2;--soft:#95a1b2;--lamp:#f0a83c;--pink:#ff9ac0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--text);font:600 18px/1.6 slab,Georgia,serif}
+a{color:var(--lamp)}a:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+h1,h2,h3{font-family:big,monospace;font-weight:400;line-height:1;margin:0;color:#f0f3f6;text-wrap:balance}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header{min-height:min(92vh,820px);display:flex;align-items:flex-end;background:linear-gradient(90deg,rgba(11,13,20,.86),rgba(11,13,20,.35) 55%,transparent),linear-gradient(0deg,var(--night),transparent 45%),url(img/front.jpg) 60% 40%/cover;image-rendering:pixelated}
+header .wrap{width:100%;padding-bottom:64px}
+h1{font-size:clamp(60px,11vw,132px);text-shadow:.05em .05em 0 #0b0d14}
+header p{max-width:34em;font-size:clamp(18px,2.2vw,22px);line-height:1.5;margin:20px 0 28px;color:#e6ebf0}
+.go{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.b{font:400 28px/1 big,monospace;text-decoration:none;padding:12px 20px 14px;color:#141a24;background:var(--lamp);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.b:hover{background:#ffc061}.b.quiet{background:#c3ccd6}.b.quiet:hover{background:#e6ebf0}
+.note{color:var(--soft);font-size:16px;margin:16px 0 0}.under{margin-top:24px}.under .note{margin:0;flex:1 1 280px}
+section{padding:72px 0 0}h2{font-size:clamp(38px,6vw,58px);margin-bottom:12px}h2+p{max-width:38em;margin:0 0 32px;color:var(--soft)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+figcaption{padding-top:12px}figcaption h3{font-size:28px;margin-bottom:4px}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:start}
+.steps p{margin:0 0 16px}
+pre{margin:0;padding:20px;background:var(--deep);border:1px solid var(--line);overflow:auto;font:15px/1.7 ui-monospace,Consolas,Menlo,monospace;color:#c3cbd4;font-weight:400}pre i{color:var(--lamp);font-style:normal}
+.has{columns:3 240px;column-gap:32px;padding:0;margin:0;list-style:none}.has li{break-inside:avoid;padding:6px 0;border-top:1px solid var(--line)}
+footer{margin-top:80px;padding:28px 0 48px;border-top:1px solid var(--line);color:var(--soft);font-size:16px}
+@media(max-width:760px){.shots,.steps{grid-template-columns:minmax(0,1fr)}header .wrap{padding-bottom:40px}}
+</style></head><body>
+<header><div class="wrap"><h1>{{name}}</h1>
+<p>A free, open-source engine for isometric open worlds with a retro look. It runs in the browser and builds a whole game into one file.</p>
+<div class="go"><a class="b" href="play/">Play the demo</a><a class="b quiet" href="{{repo}}">Get the engine</a></div>
+<p class="note">Version {{version}}. The demo needs a computer with a graphics card, and a keyboard or a controller.</p></div></header>
+<main>
+<section><div class="wrap"><h2>What is already there</h2><p>You fill in the world, the people and the rules. The engine brings the rest, and every part can be left out.</p>
+<div class="shots">
+<figure><img src="img/storm.jpg" width="1280" height="720" loading="lazy" alt="A street corner at night in a thunderstorm, neon light on the wet pavement"><figcaption><h3>Light and weather</h3>Coloured lamps, shadows, wet streets that mirror the neon, fog, storms, snow and fire that spreads.</figcaption></figure>
+<figure><img src="img/fight.jpg" width="1280" height="720" loading="lazy" alt="Foes running into a fire in front of the player"><figcaption><h3>Trouble</h3>Melee, guns, statuses, crowds, and guards who patrol, search, take cover and give up.</figcaption></figure>
+<figure><img src="img/broken.jpg" width="1280" height="720" loading="lazy" alt="A wooden house with its front blown open, beams and planks on the lawn, smoke over it"><figcaption><h3>A world that gives way</h3>Walls break by what they are made of, roofs come down, trees fall, water runs into cellars, and all of it stays that way.</figcaption></figure>
+<figure><img src="img/day.jpg" width="1280" height="720" loading="lazy" alt="A garden in the late sun with neighbours, a campfire and a house with a balcony"><figcaption><h3>A town that lives</h3>Residents with homes, jobs and days of their own, traffic, police, gangs that hold places, animals that hunt in packs.</figcaption></figure>
+<figure><img src="img/talk.jpg" width="1280" height="720" loading="lazy" alt="A conversation with a neighbour in front of a house in the evening"><figcaption><h3>People who remember</h3>Conversations and jobs written as plain text. Neighbours see what you do, tell their friends and make up their minds.</figcaption></figure>
+<figure><img src="img/skills.jpg" width="1280" height="720" loading="lazy" alt="A web of connected skills"><figcaption><h3>Things to grow</h3>A skill web, cards, clothes and weapons with random extras, crafting, shops and vehicles with parts to change.</figcaption></figure>
+</div></div></section>
+<section><div class="wrap"><h2>Draw your own town</h2><p>Paint the ground, pull roads, put up houses and furnish them, dig a cellar. Or let a number grow a whole country, with coast, rivers and roads, and change what you like. Then press Play and walk through it. No code needed.</p>
+<figure><img src="img/editor.jpg" width="1280" height="720" loading="lazy" alt="The map editor with a small town in the evening and the roof of a shop opened"></figure>
+<div class="go under"><a class="b" href="editor/">Open the map editor</a><span class="note">Your map stays in your browser until you save it as a file, or as a page that plays by itself.</span></div></div></section>
+<section><div class="wrap"><h2>Everything in the box</h2><p>Each part has a guide of its own in the source.</p><ul class="has">{{parts}}</ul></div></section>
+<section><div class="wrap steps"><div><h2>Yours in three lines</h2><p>You get a small world with a house, a car and somebody to talk to. It reloads while you work on it.</p><p>The guides start at zero and end with a game you can put on itch.io. If you build with an AI, it finds its own guide in the same folder.</p><p><a href="{{repo}}/blob/main/docs/first-steps.md">First steps</a> · <a href="{{repo}}/blob/main/docs/your-first-game.md">Your first game</a> · <a href="{{repo}}/blob/main/docs/with-ai.md">Working with an AI</a></p></div>
+<pre><i>npm run new</i> -- ../my-game --name "Moon Bus"
+cd ../my-game && npm install
+<i>npm run dev</i></pre></div></section>
+</main>
+<footer><div class="wrap">Free under the MIT license, also for games you sell. <a href="{{repo}}">Source and guides</a> · <a href="LICENSES.txt">Licenses</a></div></footer>
+</body></html>

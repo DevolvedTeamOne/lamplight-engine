@@ -1,0 +1,22 @@
+// What must not come back when a game gets big or runs for long. The speed itself is measured by `npm run bench`, not tested here.
+const fs = require('fs'), path = require('path'), { play } = require('../play.cjs');
+play(async ({ ev, ok, step, page, log }) => {
+  // what the graphics card holds
+  await ev(() => { window.live = 0; const gl = gfx.gl; for (const [f, n] of [['createBuffer', 1], ['deleteBuffer', -1]]) { const o = gl[f].bind(gl); gl[f] = (...a) => { live += n; return o(...a); }; } api.newGame(); step(60); });
+  const left = await ev(() => { const a = live; for (let i = 0; i < 3; i++) { api.newGame(); step(60); } return live - a; }); ok(left <= 0, 'a new game gives back what the last one had on the graphics card, left over: ' + left);
+  ok(await ev(() => { const n = g.world.meshes.size, s = g.stage; g.setStage(s + 1); const now = g.world.meshes.size, q = g.world.queue.length; step(80); return n > 20 && now === n && q === n && !g.world.queue.length; }), 'the world stays in view while a new stage is built');
+  // saving
+  ok(await ev(() => { let n = 0; g.bus.on('save', () => n++); for (const x of [2, 3, 4]) { const o = g.spawnPerson({ pid: 'extra' + x, look: g.player.look, x: g.player.x + x, y: g.player.y }); g.personDies(o, 'test'); } const at = n; step(150); return at === 0 && n === 1; }), 'three deaths in a row are one save, a moment later');
+  ok(await ev(() => { const o = g.spawnPerson({ pid: 'last', look: g.player.look, x: g.player.x + 2, y: g.player.y }); g.flags.probe = 7; g.personDies(o, 'test'); return api.load() && g.flags.probe === 7; }), 'and it is written before anything is loaded');
+  ok(await ev(() => { const w = g.world, p = g.player; w.mark('scorch', p.x + 3, p.y, 2); const was = JSON.stringify(w.marksNear(p.x, p.y, 9)); g.save(); api.load(); const now = JSON.stringify(g.world.marksNear(g.player.x, g.player.y, 9)); const q = g.serialize; g.serialize = function () { const d = q.call(this); d.marks = this.world.marks; return d; }; g.save(); api.load(); return was.length > 9 && was === now && was === JSON.stringify(g.world.marksNear(g.player.x, g.player.y, 9)); }), 'marks survive a save, also in the form of older ones');
+  ok(await ev(() => { g.save(); api.quit(); const P = JSON.parse; let n = 0; JSON.parse = (...a) => { n++; return P(...a); }; step(30); JSON.parse = P; return n <= 1 && ui.screen.id === 'title'; }), 'the title does not read the whole save in every frame');
+  // slow computers
+  const slow = await ev(() => { api.newGame(); step(2); const a = g.atmos; a.auto = 3; let ms = 0; while (a.auto > 0 && ms < 60000) { a.tick(400); ms += 400; } const first = ms; a.auto = 3; a.tick(5000); a.tick(16); a.tick(3000); a.tick(16); return { first, hitch: a.auto }; }); ok(slow.first < 12000, 'a very slow computer is at the lowest level within seconds: ' + slow.first / 1000); ok(slow.hitch === 3, 'one long hitch changes nothing');
+  ok(await ev(() => { g.settings.fx = 1; nodraw = false; step(1); const a = [gfx.lean, gfx.SM]; g.settings.fx = 4; step(1); nodraw = true; return a[0] && a[1] === 1536 && !gfx.lean && gfx.SM === 3072 && !gfx.gl.getError(); }), 'low effects also make the shadows cheaper'); await step(1);
+  // the graphics card goes away in the middle of a game
+  await ev(() => { nodraw = false; api.newGame(); step(5); g.flags.probe = 11; window.manual = false; window.cardGone = gfx.gl.getExtension('WEBGL_lose_context'); cardGone.loseContext(); }); await page.waitForFunction(() => /graphics card/.test(document.body.innerText), null, { timeout: 9000 }); const again = page.waitForEvent('load', { timeout: 20000 }); await ev(() => { cardGone.restoreContext(); }); await again; await page.waitForFunction('window.ready');
+  ok(await ev(() => { nodraw = true; return api.load() && g.flags.probe === 11; }), 'when the graphics card drops out, the game is saved and starts again'); for (let i = log.length - 1; i >= 0; i--) if (/CONTEXT_LOST|context lost/i.test(log[i])) log.splice(i, 1);
+  // every scene of the benchmark still runs
+  await page.evaluate(fs.readFileSync(path.join(__dirname, '../../tools/bench/scenes.js'), 'utf8')); await ev(() => { nodraw = false; });
+  for (const id of await ev(() => bench.scenes.filter((s) => !s.once).map((s) => s.id))) { const r = await ev((id) => { const r = bench.run(id, 4); return { avg: r.avg, draws: r.draws, errs: Object.keys(g.errs || {}) }; }, id); ok(r.avg > 0 && r.draws > 10 && !r.errs.length, 'the bench can play ' + id + ' ' + r.errs); }
+});

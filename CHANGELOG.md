@@ -1,0 +1,476 @@
+# Changelog
+
+What was added, what was fixed, and what an older game has to do to take it in. What is new since the last version stands in `changes/`.
+
+## 1.6.0
+
+The biggest step so far: a living town, a world that breaks, burns and floods, new light, sound, music and menus, seven languages, and tools to make a game, draw its map, test it and send it out. In short:
+
+| | New |
+|---|---|
+| People and foes | `routines`, `factions`, `law`, `squads`, `traffic`, `creatures`, `animals`, `looks`, `motion`, `tactics` for turns, stealth |
+| The world | `worldgen` for whole countries, `towns`, `interiors`, `building`, breaking walls and falling roofs, `loose`, `reactions`, `powers`, `water`, `nature`, `ground` that keeps tracks |
+| Telling a story | `director`, `cutscenes`, `tutorials`, `achievements`, `music`, `hacking` |
+| Look and feel | `src/light`, sky, lamps, plants and water made anew, walls that age, fire by fuel, cars that show their damage, sound that comes round corners, movement with weight, six looks for the menus |
+| For everybody | settings for comfort, moved keys, captions, seven languages, safer saves |
+| For making games | `npm run new`, `dev`, `editor`, `export`, `update`, `bench`, F9 in a running game, and samples to play and copy |
+
+- **Added:** the texts about earlier games, a second tab and a full storage are in all seven languages, and the day in the list of saved games is written the way the language does it.
+- **Added:** a game made from the template stops its sound while nobody can see the page.
+- **Added:** `npm run bench`: 14 heavy scenes, measured the same way each time, so two versions can be compared. It also makes `dist/bench.html`, a page that measures a real graphics card. See "When a game gets big" in the README.
+- **Added:** `still` on a light, a name for one that stays in its place, and `g.saveSoon()` for saves that can come in a row.
+- **Added:** `modules/building`: players build a base in the running game, with mouse and keys or pad. Rooms in one drag, walls, doors, windows, fences, floors, stairs, flat and pitched roofs up to three storeys, in wood, brick, concrete or steel. Beds, storage and workbenches that work, generators, solar panels, batteries, wires, switches and lamps, rain barrels and vegetable beds, spikes, shock plates, sentry guns, alarm bells and guard posts for friends. Boards and metal plates go onto houses of the map as well. All of it breaks by the engine's rules, can be mended, and is saved.
+- **Added:** `base.raid()` sends foes at the base, and the option `night` lets a game do so when it gets dark.
+- **Added:** `examples/base`, a playground with a base to add to and attacks on a key.
+- **Added:** for modules that change the world while playing: `world.patches` with `world.refresh()`, `world.made` for walls with a material and a look of their own, `wreck.mend()` and `wreck.wear()`, and `g.handsFull` while a module uses the player's buttons.
+- **Added:** animals as a weapon, in `modules/creatures`. Cages in enemy camps that open with the use key, a shot at the lock or a blast: a bear or a pack goes for the people around and leaves its rescuer alone for a while. Pens of cattle that run people over, caged foes, and meat to throw, which brings wolves and bears to whoever stands there. Guards shout, run or shoot. Where cages stand is data: `cages` and `bait` in `game/wild.ts`. The yard of the demo has a bear.
+- **Added:** `tramples` for a kind of animal: a running herd knocks people down. A bang behind one drives it straight ahead.
+- **Added:** `t.quiet` on something thrown, in the event `lob`: it lands without breaking and without a noise.
+- **Added:** a module that moves the player in a vehicle of its own, such as a ship, can set how far away the camera is: `g.flags.camHint = { ax, ay, ht: 10 }`, in pixels for each metre from 8 to 44. Before, there were only three steps. See `modules/vehicles/README.md`.
+- **Added:** `modules/creatures`: animals and hordes that seem to think. Herds that listen and bolt together, packs that stalk and close a ring, homes, hunger, day and night. Hordes that follow a noise, break doors by leaning on them, look for other ways in and climb fences. Foes that go around the player, run when hurt, call for help and search where they lost somebody. Sides that fight each other. How each kind behaves is data in `game/wild.ts`.
+- **Added:** `examples/creatures`: a meadow with buttons to try all of it.
+- **Added:** `g.minds`, where a module can decide for animals and foes in place of the engine. Empty, everything is as before.
+- **Added:** the rules of breaking on their own, in `src/damage.ts`: what a piece is made of, how a blow wears it down, and what falls when walls are gone. They need no world and no drawing, for games that have their own. See step 10 of `docs/breaking.md`.
+- **Added:** `impact` knows the kinds `acid`, `tree` and `water`, and with `r` it reaches everything around a place. `broke` says which `building` it was, and `can()` is asked with the matter `roof` before anything of a house comes down.
+- **Added:** `mist` in a climate, a factor on the mist of mornings and nights: `atmos.climate = { ...CLIMATES.tropics, mist: .2 }`.
+- **Added:** `scene.own` in `modules/sound`: beds a game plays itself, such as its own sea instead of the lake.
+- **Added:** `modules/devtools`, tools for looking under the hood of a running game: F9 opens them. Choose anything with the mouse and change its values, add foes, people, vehicles and weapons, jump around the map, stop time or slow it down, change the weather, see walls, spots and lamps, and read every event.
+- **Added:** `DEV`, which is true in builds for working on a game and false in what `npm run export` makes. Code behind it is left out there.
+- **Added:** `models` in the vehicles module, the names of all there are.
+- **Added:** `modules/director`: it watches how the player is doing, lets things build up, peak and calm down, and picks what happens next. 24 events to start with, among them a stranger who comes back, a crash, a horde that passes by, a gang on the move and a silent night. Events are data, may follow from each other days later, and begin out of sight. A game sets how kind or cruel it is, or lets the player choose. Without the module nothing changes.
+- **Added:** `g.pulse` in every game: `danger`, `tension`, `need` and `quiet`, for music, light or anything else that should follow the action. `src/tension.ts` works it out from plain numbers and can be used alone.
+- **Added:** the rules of the director work without the engine's renderer and world, see "Only the rules" in its README.
+- **Added:** a page Director in the developer tools, `examples/director` to play with it, and a prop `grave`.
+- **Added:** `examples/dungeon`, "The Bell Below": a small, finished dungeon crawler with four floors, a skill web, a shop, a boss and two endings. Its map was drawn in the map editor. `npm run build -- examples/dungeon` makes it.
+- **Added:** `npm run new -- ../my-game --from dungeon` starts a new game from a sample.
+- **Added:** `npm run editor` opens the map of the game itself when `boot()` gets it as `doc`, with the game's own things and foes, and `npm run editor -- examples/dungeon` opens a sample.
+- **Added:** in the map editor, markers: places with a name that the code of a game looks up. They and other spots with names of your own are shown as flags on every floor. Foes can be of the rank "named" and have a name, which gives them the bar of a boss.
+- **Added:** `code` in the content of `modules/story`: the nodes that a game starts itself, which the checker used to call lost.
+- **Added:** `wood` for the trait `shielded` in `game/data.ts`: a wooden shield in that colour instead of a riot shield.
+- **Added:** the map editor works on every floor. Page up and Page down go from one to the next, everything placed there stays there, stairs can be built anywhere, and painting under the ground digs a cellar, walls included.
+- **Added:** houses in the map editor have real rooms, planned by `modules/interiors`, with cellars if you like. "Take apart" turns a house into single walls, floors, stairs and furniture to move by hand. Turning a house now turns its garden and rooms with it.
+- **Added:** `rooms()` in `modules/editor/rooms.ts` puts the same rooms into any map of `modules/towns`: `landOf(doc, { inside: rooms() })`. The seven towns in `examples/towns` use it.
+- **Added:** in the map format, `stairs`, ground with `floor` that is laid inside buildings, and `cellars`, `plan` and `bare: 'all'` for buildings. `g.deep` is the light that is always there in cellars.
+- **Added:** `modules/factions`: groups that hold places, grow, feud, raid each other and react to the player by temper and opinion. Places can be emptied, claimed, guarded and lost. The fights nobody sees are worked out by the hour, the ones the player is near happen in the world. The demo has four factions on ten squares in town.
+- **Added:** houses come down. With `g.breaking` set, a wide gap in the outer walls takes the roof over it along after a moment of dust and creaking, and on lower storeys the floors above it with their walls, furniture and people. The hole is real: rain, sun and sky reach the room, whoever stood upstairs falls, whoever stood below is hurt, and a big blast right under a roof goes through it. Stairs hold what they lead to. See `src/falls.ts`.
+- **Added:** `world.fallen(x, y)` says from which level up a place is gone, and the events `giving` and `collapse` tell when a part of a house begins to give way and when it is down.
+- **Added:** movement and hits have weight. The player is quick off the mark, a sprint builds up and brakes, bodies lean into it, and feet stay on their spot on the ground instead of sliding, for everybody. Blows bend whoever they hit, people and foes fall the way they were hit, and hammers come down with the whole body behind them. Guns kick, with a muzzle flash and cartridges that fly out. The camera is pushed and settles. A press that comes just before a move ends, or while a hit holds the picture, still counts. All of it is in `src/feel.ts`.
+- **Added:** two settings under Comfort: "Movement and hits" (With weight, or Plain as before) and "Pause on hits". Muzzle flashes follow "Flashes", the push of the camera follows "Screen shake" and "Camera movement".
+- **Added:** `examples/feel`, a yard to try it in, with a key that switches between the two.
+- **Added:** water that moves, with `water({ flow: {} })`. Rivers carry swimmers, boats and loose things. Floods run down streets, through doors and down stairs into cellars, find their level and drain again. Dams break, tides come and go, pipes burst and pumps run. Water that stands high against a door, a garage door or a window breaks it. Cars stall in deep water and float in deeper, people and animals wade, swim or keep out. It works on every floor and is in the save. See "Water that moves" in `modules/water/README.md`.
+- **Added:** `g.waters` for every module: how deep the water is at a place and where it runs, `add()` for a few litres more, `splash()` for whatever falls in, and `buoy()` in `src/flood.ts` for whatever floats. New events: `splash`, `floodBreak`, `carStalled`.
+- **Added:** the sample `examples/flood`, a low street between a dam and a river, with loose things to drop into the current.
+- **Added:** `g.warnShots`, off unless a game sets `prepare: (g) => { g.warnShots = true; }`. Then a line shows before each shot at the player. It follows, turns white a quarter of a second before the shot and stands still, so a step aside makes it miss. Whoever stands still is hit a little more often. "Lines before enemy shots" under Comfort hides the line, the rule stays. The demo has it on.
+- **Added:** the crosshair tells what the next shot meets: a filled middle for somebody, a small cross where something is in the way, and arms as wide as the gun strays. It shows with a controller too while aiming. `g.aimMark()` gives the same to a module.
+- **Added:** `auto` and `kick` for guns in `game/data.ts`: keeps firing while held, and how much each shot opens the next one's spread. A gun without them shoots as before.
+- **Added:** the event `dodgedShot`.
+- **Added:** `modules/hacking`: networks to break into, with cameras, lights, doors, speakers, alarms, fuse boxes and terminals on them, and kinds of a game's own. The demo's yard has one, and there is a light to try it on at home.
+- **Added:** four icons in `pix.ICON`: `door`, `bell`, `speaker` and `screen`.
+- **Added:** `g.cut` takes `z`, how high above the ground the thing lies that the picture centres on, below the ground when negative.
+- **Added:** `modules/interiors`: plans and furnishes whole buildings for the map, with every room within reach. Ten kinds of building, rooms and furniture lists that a game can add to, and plans drawn by hand. Houses, offices and flats in the demo's town use it.
+- **Added:** `modules/law`: police, a sheriff or a town guard. Crimes need a living witness, who reports them with a description. Officers set out from their posts, look for that description, and can be lost, paid, bribed, given up to or bought, by the player and by other groups. Laws that can be passed and repealed. The demo town has a station and constables. Cars can be plugged in with one option.
+- **Added:** armed people take `sp`, `r` and `lv` in an `order`: how fast, how close, and on which floor. The vehicles module gets the player out on the event `getOut`. Icons `badge` and `phone`.
+- **Added:** `src/light`: soft shadows that widen with distance, lamps whose light is stopped by people, cars, trees and furniture, light that bounces and takes on colour, relief on every surface, sunlight through windows, and a wide glow. The setting "Light and shadow" goes from Low to Full, and Auto picks a level by itself.
+- **Added:** a light can say how big it is (`size`), and a scene how soft its sun is, what the sky and the ground give, and its exposure, glow and tone.
+- **Added:** `npm run light`: the lighting of two versions side by side on seven hard scenes (daylight in a house, fire in fog, neon in the rain, dawn in the forest, a cellar with one flashlight, a thunderstorm, a street), with a line to drag, a clock, and the time each takes on the graphics card. `--shots` makes pictures of all of them.
+- **Added:** a test that judges the lighting by the picture: nothing black or burnt out, no light through walls, no flicker, no jumps at dawn and dusk.
+- **Added:** `src/sky.ts`: sun and moon move across the sky, with their own colours from dawn to night. Clouds make the light soft and grey, storms dark, fog pale. The moon waxes and wanes over 28 days. `SKY` can be changed by a game.
+- **Added:** `src/lamps.ts`: lamps have habits. Street lamps come on one after the other at dusk and warm up from pink to amber, worn ones go out and strike again, neon and tubes stutter, screens change, flames breathe and move the shadows. A game adds kinds with one function in `LAMPS`.
+- **Added:** daylight, moonlight and lightning come into the house the player is in, through its windows and open doors. The prop `bulb`, a bare bulb that sways, hangs in cellars.
+- **Added:** lamps flicker when lightning strikes nearby or something explodes, and go out and come back one by one with the power.
+- **Added:** `LILIES.share` in `src/flora/ground.ts`: how many lily pads grow near the banks. Set it to 0 in `game/main.ts` for a map with salt water.
+- **Added:** six looks for menus and display, chosen with one line: `menus: menus([neon])` in `boot()`. Plain, neon city, haunted, cozy, field-worn and terminal, each with its own colours, typefaces, frames and motion. With several, players choose in the settings. See `src/front/README.md`.
+- **Added:** `src/blocks.ts` and `src/spots.ts`, building blocks for screens. What a screen lists in `Spots` works with mouse, keyboard and pad, dragging included.
+- **Added:** with a look, bars in the settings can be set with the mouse, prompts such as "Esc Close" can be clicked, and the right mouse button turns a setting back.
+- **Added:** with a look, the whole front is new: a display that slides in when it matters, title, pause, a bag with dragging, sorting and comparing, a map with zoom, marks, a filter and a way to go, a journal, resting and going down. Each look has its own menu sounds.
+- **Added:** with a look, the weapon bench is in that look too, with everything in reach of mouse, keys and pad.
+- **Added:** `examples/menus`: every look and every screen, one click each.
+- **Added:** sounds for loose things, made in code: a knock, falling to pieces, and a loop for sliding or rolling, each for wood, metal, glass, pottery, stone, plastic, card and cloth. Drums, cans, kegs, balls and tyres sound like themselves. There is also a deep thump for heavy landings, a stack coming down, raining debris, a leaking drum and the hiss before it goes up. The names are in `modules/sound/README.md`.
+- **Added:** `sound.prepare(names)` makes sounds ahead, so that the first of them is not late.
+- **Added:** `node modules/sound/tools/measure.mjs <names>` prints how loud, long, deep and bright sounds are, and which are most alike.
+- **Added:** `modules/loose`: crates, barrels, chairs, bottles and about forty other things can be shoved, carried, thrown, stacked and smashed, and stay as they were left. Cars push them aside, blasts fling them about, containers spill what was in them. Shelves drop their books and tins, tables tip over into cover, drums leak, burn like rockets and blow up, wood loses boards and burns black, and foes hammer at what blocks a door. `npm run build -- examples/smash` makes a yard to try it in.
+- **Added:** `world.put(prop)` and `world.take(prop)` lay a prop on the map while the game runs and take it away again. `world.laid` holds them. They are not saved: whoever laid them does it again after a load.
+- **Added:** two scenes for `npm run bench`: `smash`, 200 loose things and a blast a second, and `rest`, 1,000 that lie still.
+- **Added:** `world.lift(prop)` takes a prop of the map away without breaking it. `breakProp` uses it.
+- **Added:** loot worth chasing in `modules/items`: rarities of your own, powers that change how a thing plays, sets, and an end to runs of bad luck. All of it is content, see "Rarities, powers, sets" in its README.
+- **Added:** rare finds fall under a pillar of light, and cards are turned over. "New finds" in the settings shows them at the side instead.
+- **Added:** at the workbench, pieces can be made better, three can be combined into a rarer one, and powers can be moved from one piece to another.
+- **Added:** `src/card.ts` draws cards, large and small, with a glow and a shine by rarity, and compares two of them. `pix.RAR` has a sixth rarity, `holo`.
+- **Added:** chests can have the colour of a rarity, places can have better luck and finds of their own, and foes can drop by their traits.
+- **Added:** `examples/loot`, a yard with five chests to try it in.
+- **Added:** `modules/editor`, a map editor in the browser: paint ground, roads, houses, walls, furniture, trees and people with the mouse, set down whole towns with one click, undo everything, press Play and walk through it. Maps are the JSON of `modules/towns`; they can be saved as a file or as one page that plays by itself. `npm run editor` makes it.
+- **Added:** `life(map)` in `modules/editor/life.ts`: people who talk, guards, foes, animals and notes, straight from a map file.
+- **Added:** `World.refresh(box)` when the map itself has changed, `begin` in `boot()` for a page that skips the title, `saveKey: false` for one that keeps nothing, and `before` for tools that change the setup.
+- **Added:** `g.hunted`: a list of functions the engine asks before the player rests. A module that hunts the player adds one in `init()` and returns true while the hunt is on. The police do.
+- **Added:** `key` for a ready-made list (`menu(g, { key: 'KeyP', ... })`): the key that opens it closes it as well.
+- **Added:** `modules/music`: music that follows the game on the beat. Calm, uneasy, hunted, a fight, a big one, and an ending for winning, getting away and going down. Six styles and ten themes, all made in code, and a game can write its own in a few lines, bring recordings as layers, or leave it out.
+- **Added:** short signals for finds, levels, places, dangers and losses that fit the chord of the moment, and silence before a horde arrives.
+- **Added:** radios and jukeboxes can be turned on and stand in the world: walls muffle them, and foes nearby come to look. Cars have a radio on N. Three stations, and a jukebox as a new prop.
+- **Added:** music steps back for voices, engines and blasts.
+- **Added:** `examples/music`, a page to hear every style, mood and tune.
+- **Added:** `modules/nature`: plants that live. Grass and bushes bend under feet, wheels and falling trunks and stay trodden for a while. Trees can be felled with an axe, a car, an explosion or a storm; they fall in a direction, crush what they hit, lean on houses, and leave a stump and a trunk to cut into wood. All of it is saved and grows back after some days.
+- **Added:** seasons for plants. With a year in the climate (or `nature({ year: 40 })`) trees blossom, turn, drop their leaves and stand bare, grass changes colour, fields grow and are cut, and wild flowers come and go.
+- **Added:** grass fires that follow the wind and the dry season and burn themselves out, trees that catch fire, black ground that turns green again.
+- **Added:** butterflies, fireflies, fish, geese, and flocks of birds that take off when somebody comes near. Crops to sow and fruit to pick. Weeds and ivy where a game wants a place to look abandoned.
+- **Added:** `world.nature`, `world.redraw(x, y)` and `gfx.tread()` for modules that change what grows. `examples/nature` is a year in the woods to play with.
+- **Added:** `npm run new`: makes a new game from one house in a field or from the demo town, with its own name and saves.
+- **Added:** `npm run dev`: shows the game at http://localhost:8000 and reloads it after every change.
+- **Added:** `npm run export`: a zip for a website or itch.io, or a desktop program for Windows, Linux or the Mac.
+- **Added:** `npm run update`: brings a newer engine into a game and keeps what the game changed itself.
+- **Added:** guides in `docs/`, a front page in `site/`, and what contributors need.
+- **Added:** the MIT license. Every built page carries it and the license of the typefaces.
+- **Added:** `boot({ peaceful: true })` for games without fighting: no health, stamina, level, weapon or crosshair on the screen, no blows, throws or shoves, no tiredness from running, a bag that is a plain list, and none of those keys under "Controls". The torch stays.
+- **Added:** `input.a()`, `input.ah()`, `menuRows`, `campRows` and `statFrom` are part of the contract in `src/api.ts`.
+- **Added:** `modules/looks`: people who look like themselves. Bodies, ages, skin, hair and faces, layered clothes with hats, glasses, bags and gear in the colors of a wardrobe, and outfits that fit the trade, the place, the group and the weather. Mud, blood, water, soot and snow build up on people and wash off again. The weapon that is not in the hand hangs on the body. Three wardrobes come with it, and a game writes its own as data.
+- **Added:** a character creator for mouse, keyboard and pad, with a page of people to start from, a random button and undo. `g.looks.create()` opens it.
+- **Added:** `fullBody()` in `src/rig.ts` draws a whole person on a canvas, for menus and shops. `skin()` of `modules/items` gives the player's look without the gear on top.
+- **Added:** `examples/looks`: a square full of people to try it on.
+- **Added:** `water({ swim: (g) => boolean })`: a game can decide from moment to moment whether the player may go into the water.
+- **Added:** `spare` for creatures: people that hunters and stampedes leave alone, such as prisoners. `bait.when` says when the throw key throws bait and when a bottle.
+- **Added:** `modules/reactions`: spilled fuel, oil, water, acid, coolant, foam, ice, gas and steam that run, spread, burn, freeze and explode by one list of rules. Current runs through water, metal and wet ground. The player, foes, people and animals catch fire, get wet, cold, oily or shocked, and slip. The demo has it, and `examples/reactions` is a yard to try everything in.
+- **Added:** the events `spill` and `live`, for anything that leaks or has a bare wire, and `react`, `short` and `shocked` for what comes of it.
+- **Added:** the sound `react.arc`.
+- **Added:** `SEED=5 node tests/play/traffic.cjs` starts a test with the same dice every time, so a failure that comes up once in fifty runs can be looked at again and again. Build first: these files test what is in `dist/`.
+- **Added:** the screen that turns cards over (`modules/items/reveal.ts`) can offer finds that the player does not own yet: take one, take all, or leave the rest after a second press. The last card can wait for some quiet seconds when it is a rare one, and a small card shows what a find would replace. All of it is in `RevealOptions` and off unless asked for.
+- **Added:** `round: true` on a light makes it reach as far up and down as to the sides, whatever its height. Use it for lights in a shaft, on a cliff or in a tower, which were cut off along a hard line or not drawn at all.
+- **Added:** `modules/routines`: people with homes, jobs, friends and a day of their own. They commute, shop, meet up, sleep in their beds, go home in the rain, run from shots and avoid the place afterwards, and stay dead. Any module can say where somebody should be, through `g.folk.postsFrom`. In the demo the whole town is lived in.
+- **Added:** `examples/cove`, "Pebble Cove": a small finished game without fighting, to play, read and copy from. A fishing village with four people, a shop, five jobs, ten kinds of fish and two ends. Build it with `npm run build -- examples/cove`.
+- **Added:** a sample in `examples/` can bring its own `theme.ts`, `data.ts` and other files of `game/`, and they count for the engine too. `examples/README.md` explains how.
+- **Added:** `npm test` runs `test.ts` and `play.cjs` of every sample.
+- **Added:** "Saved game" on the title screen: copy the save to a file, load one, or go back to the save before.
+- **Added:** `convert` in the setup for `boot()`, to bring saves from an older version of a game up to date.
+- **Added:** cutscenes can start while the player drives, rides or sails: write `riding` in the header of the scene. Without it a scene waits as before.
+- **Added:** `words` in the options of `cutscenes()` changes a line or a title just before it is shown, so that a scene can say the name the player chose.
+- **Added:** the pause screen of a game with `peaceful` shows `player.name` when it is set. `ui.mug = (c, x, y, w, h) => true` draws a painted face in place of the one made from the look.
+- **Added:** `modules/cutscenes`: scenes written as plain text, with camera moves, people who walk, speak and gesture, guests who exist only for the scene, titles and fades. Every scene can be skipped, and watching it, skipping it or loading a save from the middle of it lead to the same world. Scenes start with an event, at a place, or from a conversation.
+- **Added:** `modules/tutorials`: lessons learned by doing. They come up when they fit, notice when the player has done the thing, step aside for a fight, and leave out what the player already does. "How to play" in the pause menu repeats them or turns them off.
+- **Added:** `modules/achievements`: counted from events or numbers of the game, with a card, a list with progress, and secret ones. They are kept across saves and new games.
+- **Added:** `g.cut` in `src/game.ts`: while it is set, it is where the camera is, the clock waits, and the player cannot act or be hurt. A screen with `film: true` opens without a sound or a pointer.
+- **Added:** a settings screen with six pages, from `src/options.ts`. New: Large text, help for red, green and blue colour weakness, brightness, highlighting of enemies, friends and things to use, softer flashes, a calm camera, game speed, mono sound, menus read aloud. A module adds a setting of its own with `OPTIONS.push()`.
+- **Added:** every key and controller button can be moved (`src/binds.ts`), aim and sprint work by holding or by one press, the sticks and yes and no can change places, and the dead zone can be set. Prompts show the player's own keys, and PlayStation or Nintendo names when such a controller is used.
+- **Added:** `modules/captions`: sounds as text, with an arrow to where they came from.
+- **Added:** languages (`src/lang.ts`, `src/lang/`): German, Spanish, French, Brazilian Portuguese, Russian, Japanese and simplified Chinese, for the engine, its modules and the demo, with the letters the pixel fonts lack. The code keeps its plain English texts. `npm run lang -- de` lists what a language lacks, `node tools/letters.cjs` cuts new letters. Guide: `docs/languages.md`.
+- **Added:** `world.banks(ci, cj)`: the distance to the bank for a whole cell at once, for code that asks about many tiles. `world.bank(x, y)` works as before.
+- **Added:** snow builds up. In steady snowfall it grows up to 34 cm thick on roofs, cars, trees, fences, benches and everything else that faces the sky, with icicles under the eaves, and sinks again when it thaws. Nothing lies below a porch or a canopy.
+- **Added:** cars shed their snow when they drive, and a warm engine or a warm house melts it sooner. `g.atmos.snowDepth()` tells how deep it is, `g.atmos.snowRush` speeds it up. New in `g.weather`: `deep` (metres) and `ice` (how far still water has frozen).
+- **Added:** `g.veh.hulls(x, y, r)`: place, size and warm engine of every vehicle near a spot.
+- **Added:** `mix.scale` in `modules/sound`: how many metres count as one. For games seen from high above, where a cannon 30 metres away was 8 to 17 dB too quiet.
+- **Added:** sounds have a height. While the player is in a vehicle with `fly: true`, `player.z` counts as the height of the ear, and `z` in the options of `play()` and `loop()` as the height of the sound. From 3 m up walls no longer muffle, and over a roof is not indoors.
+- **Added:** `LOOPS` in `modules/sound/index.ts`: a loop with a class of its own, for an engine that is worked out while it runs. See `modules/sound/README.md`.
+- **Added:** 85 sounds made in code: 19 birds, foxes, howls, farm animals, frogs and insects, leaves, gusts, drips and small waves, creaking houses, cellars, trains and sirens far away. Which are heard follows place, hour, wind, rain, snow and cold.
+- **Added:** walls muffle by how many there are, and a sound outside comes in through an open door or a broken window.
+- **Added:** echoes follow the place: closets, tiled and carpeted rooms, big rooms, cellars, alleys, open fields. Shots and blasts get an answer from the street, the woods or the cellar.
+- **Added:** other people's cars can be heard, with the pitch falling as they pass. An electric motor, and a popping exhaust on big ones.
+- **Added:** `examples/sounds`, a page to hear every sound, and captions for the new ones in all languages.
+- **Added:** `npm run bench -- --work` counts the work of a frame exactly, by module and function, and `--against old.html` puts two builds side by side. A new scene, `all`, plays everything at once.
+- **Added:** `npm test -- budget` fails when a part of the game takes more of a frame than `tests/budget.json` allows, and names the functions.
+- **Added:** `hyp(x, y)` in `src/util.ts`, a length that is more than ten times faster than `Math.hypot`. `g.floors.find(list, test)` looks for somebody on all levels without going there.
+- **Added:** the ground counts when sneaking. Carpet, moss and grass swallow steps, gravel, metal, dry leaves and water carry them. `TREAD` in `src/stealth.ts` holds the numbers, for surfaces of a game's own as well.
+- **Added:** walls and closed doors muffle steps and scuffles for guards.
+- **Added:** guards who lose sight of the player search on in the direction the player was heading, not only where they last saw them.
+- **Added:** `modules/tactics`: what a game in turns on square tiles needs around its own rules. Moves that can be taken back, events that play as movement, the tile under the mouse, keys or pad, and marks on the floor for reach, targets, ways and danger.
+- **Added:** `examples/tactics`, a small fight that shows what everybody will do before it is done.
+- **Added:** `LANES=6 npm test` plays up to six tests in the browser at once instead of three, on a computer with room for them. It never takes more than one less than the computer has cores.
+- **Added:** a module can have more tests than its `test.ts`: `<name>.test.ts` runs under node, `<name>.page.cjs` in the browser. Both are also found in `game/<part>/`, together with a `test.ts` there, so a game can keep its tests beside its code. `npm test -- <part>` or `npm test -- <name>` runs only those.
+- **Added:** `modules/towns`: whole maps from a few lines. Nine town styles on six street patterns, 26 kinds of buildings, squares, parks, yards and camps, neighbourhoods with their own look, roads, rivers, lakes and five kinds of country. It gives lists of buildings by use, streets and landmarks, and finds ways by road. The map is plain JSON, for editors.
+- **Added:** `tools/map.cjs`: a picture of any map without starting the game, and a check that every door and landmark can be reached on foot.
+- **Added:** `examples/towns`, seven towns to walk and drive through. `node build.cjs <folder>` builds an example or a second game from its `main.ts`.
+- **Added:** `saveKey` in `boot()`, for a second game built from the same `theme.ts`.
+- **Added:** `g.trips` in `modules/traffic`: a car that drives to a place with the traffic, pulls over and waits, for taxis, buses and deliveries.
+- **Added:** `modules/traffic`: cars that drive around town, keep to lanes and lights, stop for people, and can be hit or taken from their driver. Cars with an order for police, rivals or ambulances (`g.drive`), and whole pursuits in one call (`g.chase`), with units that drive over from a station, cut off, ram and set up roadblocks. It runs on the roads of `modules/towns` or on streets listed by hand. The demo's town has traffic, and its constables come by car when it is far or the player drives off.
+- **Added:** vehicles push each other: a crash moves both, by weight, and hurts both. Other modules can drive vehicles with `vehicles.driven` and `vehicles.rails`, remove them, paint them (`paint`) and keep them out of the save (`guest`).
+- **Added:** `src/flora`: trees and plants drawn as species. Oak, maple, birch, poplar, willow, cherry, apple, pine, fir, Scots pine, palm and dead tree, each with its own outline, bark and leaves, no two alike. Saplings, berry bushes, ferns, reeds, corn, wheat and vegetables.
+- **Added:** grass of several heights that follows the ground, flowers in drifts, clover, moss, mushrooms, lilies, weeds along kerbs, ivy on some houses, and leaves under the tree they fell from.
+- **Added:** `world.plantLook`, `world.groundLook` and `world.litter` let a module change how plants look: seasons, growth, blossom, fruit, fire, falling trees.
+- **Added:** `examples/forest`, a park with every kind, old beside new. The map editor shows all kinds with pictures of the real plants, and the town maker plants them.
+- **Added:** water you can see into (`src/water`). A lit bed that gets deeper, waves that bend what lies below, moving light on the bottom and on the walls beside it, mirrors of sky, houses and lamps that break up with the waves, sun and moon glitter, surf on beaches, foam round posts and hulls, rain rings, wet banks, ice.
+- **Added:** eight kinds of water (`src/water/looks.ts`): lake, river, sea, swamp, flood, cellar, pool and sludge, and your own in one line. `water({ look, depth })` says which is where, `g.waterFlow` where it runs.
+- **Added:** the event `splash { x, y, k }` throws drops and rings. `g.weather.ice` freezes the water from the banks.
+- **Added:** `examples/water`: every kind in one place, with a slider for the time of day and a switch between old and new.
+- **Added:** the setting Water on the Picture page: Auto, Plain, Medium, High, Full.
+- **Added:** `modules/water`: waves, wading, swimming, diving with limited air, and three boats (rowboat, motorboat, launch) on every river and lake of a map. The demo has a lake with a jetty south of the town.
+- **Added:** `world.shore(x, y)`: metres from a place in the water to the nearest bank.
+- **Added:** weather travels over the map. Clouds announce it, the wind drops and then hits, and the edge of the rain sweeps through the picture. `g.atmos.approach('storm', 60)` sends some, `forecast()` tells what is coming, `weatherAt(x, y)` what it is like elsewhere.
+- **Added:** climates and seasons: `atmos.climate = CLIMATES.temperate` (or `north`, `desert`, `tropics`, or your own), also to turn the weather off. Two rare kinds of weather, `dust` and `blizzard`.
+- **Added:** snow that falls settles, and thaws into puddles. New in `g.weather`: `cover`, `pool` and `dust`.
+- **Added:** people put up umbrellas, animals go under trees and run from lightning, foes see and hear less in bad weather, thunder covers noise, wind carries fire, and cars slide on snow.
+- **Added:** `examples/weather`, the demo town with a button for every kind of weather.
+- **Added:** broken houses live on. With `g.breaking` set, some broken walls have a wire that sparks while there is power, others a pipe that sprays water and leaves a puddle. Broken glass crunches under everybody's feet, and a step on it carries nearly twice as far. See `src/aftermath.ts`.
+- **Added:** people run from under a roof that begins to give way, and most of them make it. When walls burst or a roof lands near them, they run, duck or stare, and go back to what they did.
+- **Added:** the events `live` (a wire in a broken wall is live, or no longer) and `spill` (water from a broken pipe, in litres).
+- **Added:** `examples/wreck`, a street of houses to break: one of every material, with a hammer, a shotgun, charges, cars, foes and a key that builds it all up again. `npm run build -- examples/wreck` makes `dist/wreck.html`.
+- **Added:** a guide, `docs/breaking.md`: how to switch breaking on, say what stays whole, change materials and react to it.
+- **Added:** walls, doors and windows show where they were struck: bullet holes, splinters, chips, dents, claw marks, and stars in panes that hold, a different one for each material. Dust hangs in the air for a while after a wall opens and above all after a roof falls, and crumbs trickle from fresh holes. See `src/signs.ts` and step 9 of `docs/breaking.md`.
+- **Added:** sounds of breaking for wood, plaster, brick, stone, concrete, metal, glass and hedges, made in code like all others: a blow that holds, a shot into the wall, a piece that gives way, the long creak before a fall, a fall in two sizes, and the rubble that settles afterwards.
+- **Added:** `mix.ahead(names)` in `modules/sound` makes sounds before they are needed.
+- **Added:** more ways to break a building where `g.breaking` is set. The player's vehicles go through walls when they are fast and heavy enough, foes claw through thin walls when nothing else leads to the player, other people's bullets shatter windows, fire eats at wood and plaster, and a blast is felt one floor up and down.
+- **Added:** `g.wreck` for blows of your own: `hit()`, `ram()` and `feels()`. A driver of your own goes through walls with `ram: true` in its input. The event `broke` says `who` did it when it was not the player.
+- **Added:** buildings that break. With `g.breaking = {}` in `prepare`, windows shatter, doors splinter, fences and thin walls give way to blows, and strong walls to explosions. A hole is a real one: people walk, look, shoot and hear through it, and it stays, on every floor and in saves. `can()` decides piece by piece what may break. See `src/wreck.ts`, `src/matter.ts` and `src/ruins.ts`.
+- **Added:** the event `impact` for everything that strikes the world, and `broke` for what gave way.
+- **Added:** `modules/animals`: every animal has a coat, an age and markings of its own, the same ones each time you come back to its home. Fur, hide, feathers and scales, mud, rain, snow and wounds on them, winter coats, feet that stand still in walk, trot and gallop, breath, ears, tails and resting legs. `examples/animals` shows them all, with a switch between before and after.
+- **Added:** sound finds its way. It comes round corners through any number of open doors, broken windows and holes, from the last one the player can see, and dulls when a door shuts. Walls hold it back by what they are made of: concrete more than brick, brick more than plaster. `src/earshot.ts` holds the one rule and its numbers.
+- **Added:** `g.hearing = {}` in `prepare` gives foes, guards and animals the same ears. They no longer hear loud noises through walls as if nothing stood there, and an open door round the corner lets a noise through. The event `noise` then has `seems(x, y)`, which says how far away it seems from a place. The demo and the template use it.
+- **Added:** `thunder.strike` tears and then falls beside you, and `thunder.roll` rolls for eleven seconds far off. Windows close by rattle.
+- **Added:** rain on tin, glass and open water, each from its own side. The tags `roof:tin`, `roof:glass` and `roof:soft` say what a roof is made of. Metal walls mean a tin roof.
+- **Added:** corridors and tunnels echo, woods swallow sound, and open land carries it, most of all on a still night.
+- **Added:** `radio.song`, music out of a small speaker, for a radio in some room.
+- **Added:** `examples/earshot`, a yard where the way of a sound is drawn on the floor.
+- **Added:** `modules/atmosphere`: fires and blasts know what burns. `g.blast(x, y, r, dmg, { fuel: 'petrol' })` and `g.fx.fire(...).fuel = 'gas'` take `wood`, `petrol`, `oil`, `gas`, `grass`, `cloth`, `plastic`, `chemical` or `power`, each with its own flame, light, smoke, sparks and embers. A game changes them or adds its own in `g.atmos.fires = { fuels: { ... } }`.
+- **Added:** a blast lights its own smoke from inside, sends out a front that bows grass and lifts dust, leaves, spray or snow, and leaves a bed of embers under a column of smoke for up to a minute and a half. The event `blastfront { x, y, lv, r, fuel }` tells when it starts.
+- **Added:** smoke in a room spreads below the ceiling, pours out of open doors, archways and broken windows and climbs the wall outside. A room airs out about twice as fast through an open door as before.
+- **Added:** `examples/fire`, a yard with nine fuels side by side, blasts on a click, a house to smoke out, and before and after on one key.
+- **Added:** `modules/ground`: ground that remembers. Boots, paws, hooves and tires of everybody press dents into grass, sand, mud and snow, with a lit edge. Bare paths appear where many walk, wheels cut ruts, blasts leave bowls with a rim where no grass stands, and rain fills both. Mud comes along on the soles, and whoever is badly hurt leaves drops.
+- **Added:** tracks age. They crumble in small squares, sooner in rain, and are saved: a trail is still there when the player comes back from the other end of the map. This goes for trails in lying snow too.
+- **Added:** tracks can be followed. Searching guards follow the player's prints through mud and lose them on asphalt or at the water, and wolves follow the scent (`tracks: true` in `game/wild.ts`). The focus key makes tracks glow and says what left them.
+- **Added:** a setting "Tracks on the ground", the events `trailFound`, `trailLost` and `trackRead`, and `g.ground` for other modules. `examples/ground` shows it, with a switch between before and after.
+- **Added:** `g.atmos.later(hours)` does the same for a module that skips time in a way of its own.
+- **Added:** `numb` on a body says that somebody holds it asleep, stunned or frozen, and `helpless(o)` in `src/humans.ts` asks for it. `modules/powers` sets it. A module of your own that puts people out can do the same.
+- **Added:** `modules/motion`: people move from pose to pose without a jump, lean into turns, climb over fences, bend under a load, limp, trip, and show from afar whether they are scared, hurt or suspicious. Coats, hair, packs and slung weapons swing behind them. It only changes what is drawn. `examples/people` shows before and after side by side, and players have "Lively bodies" in the options, page Comfort.
+- **Added:** ten more gestures for cutscenes and everybody else: `cower`, `clutch`, `shade`, `shrug`, `beckon`, `shush`, `talk`, `hips`, `stretch` and `scratch`. `POSES` now lives in `src/poses.ts`; `modules/cutscenes/poses.ts` passes it on.
+- **Added:** long coats, dresses and skirts on people with a `fig` are drawn in pieces that go with the legs and stream out behind, once `modules/motion` moves them. Without it they stay as they were.
+- **Added:** `sway`, `hrK`, `hlK` and `face` of a pose are drawn: swinging hair, packs and slung weapons, hands on their way, and four plain faces (`src/faces.ts`).
+- **Added:** `modules/powers`: skills, spells and afflictions as data. A power has an element, a shape (touch, bolt, ray, cone, ring, wall, chain, self), costs, a wind-up and a list of steps. New ails: shocked, afraid, asleep, echoing, bound, in panic. Two ails or conditions that meet on one body make something new: wet and shocked conducts from body to body, wet and cold freezes, frozen and shocked shatters, burning and afraid is panic.
+- **Added:** every power is a skill card, an effect that loot can set off (`do: 'call'`), and something a foe can cast. `turns.ts` plays the same data on a board, and the preview is the move itself.
+- **Added:** townspeople and animals feel ails as well: they sleep, freeze and run, and go back to their chair or their work afterwards.
+- **Added:** `examples/powers`, a page to try powers, change them and copy them as text.
+- **Added:** stats `ailDur` (your ails last longer) and `comboPow` (combinations hit harder).
+- **Added:** `modules/squads`: armed people who fight as a team. They tell each other what they saw, go around while others keep the player busy, pull the wounded out, follow a leader, fall back in turns, split up a search, take money, and come running when the next post of their side rings its bell. Every order is said out loud before it happens. Another leader, other habits and another plan on every visit.
+- **Added:** `examples/squads`: a depot with a button for everything they do, and a switch to compare them with and without teamwork.
+- **Added:** walls, roofs and floors that age and get wet, `src/patina`. No two bricks, boards or shingles in a row look the same. Paint peels, metal rusts, plaster falls off its bricks, wood greys, stone cracks, moss grows where it is damp. Rain makes walls dark and shiny, and they dry slowly. `g.patina = {}` in `prepare` turns it on, and `age`, `damp`, `depth`, `shine`, `skins` and `ageOf` tune it. See `src/patina/README.md`.
+- **Added:** `age` on a building, 0 new to 1 forgotten. Left out, the engine picks one from its number.
+- **Added:** `examples/surfaces`, a street with every material new, lived in and forgotten, a lantern that passes by, and one key for before and after.
+- **Added:** places where a module can plug something in. As long as nobody does, everything looks, sounds and plays as before. In this file those for bodies and lists:
+  - `moving.of` in `src/rig.ts` has the last word on how somebody moves, as `wearing.of` has on what they wear. `Pose` has room for `hrK`, `hlK`, `sway` and `face`.
+  - `pelts.draw` in `src/rig.ts` can draw an animal another way.
+  - `Parts.stamp(frame, kept)` puts parts somewhere that were made once and kept, with their own colours and in the light, the dissolving and the height of now.
+  - `World.prints` hears of every mark that is left on the ground, and may keep it itself. `World.wearOf` says how worn a wall or a floor is.
+- **Added:** vehicles that show their life. The body folds where it was hit, glass breaks, headlights die, bumpers, doors and hoods come off and lie on the road, tires go flat, a crushed nose steams and old damage rusts. A repair kit leaves primer, the workshop and new paint make it whole. Shots and blasts now hurt and mark vehicles. One line in `prepare` turns it on: `vehicles.life = {}`. See `modules/vehicles/README.md`.
+- **Added:** `vehicles.strike()`, `flat()`, `mend()`, `scars()` and `pieces()`, and the events `vehicleHurt`, `vehicleLost`, `vehicleGlass`, `vehicleFlat` and `vehicleMended`.
+- **Added:** `examples/crash`, a yard where two of the same car take the same blows, one as before and one with its life.
+- **Added:** `modules/worldgen`: whole countries from a number and a few settings. Sea and beaches, hills, rivers that run downhill, farmland, woods, marsh and crags, towns with roads and bridges between them, farms, caves and landmarks, in six kinds: green, desert, jungle, snow, islands, and one from north to south. The same number always gives the same map.
+- **Added:** "World" in the map editor makes such a country with a preview, and grows it again with other settings without losing what was changed by hand.
+- **Added:** `tools/world.cjs` writes a country as a map file with a picture, and checks that everything in it can be reached. `tools/map.cjs` also opens a map file (`.json`).
+- **Added:** maps of `modules/towns` can hold many countries and a sea (`lie`), and there are eleven new lands, from jungle to snowy crags, with rocks of their own.
+- **Added:** `examples/worldgen`, countries to walk through, with the same towns before and after.
+- **Changed:** the engine has a name of its own: Lamplight Engine. It was called Retro Engine before. Saves keep their old names, so they still open.
+- **Changed:** with one-life rules a last death leaves no Continue on the title screen. The game before it stays under Saved game, and Continue is back as soon as a game is saved or picked from there.
+- **Faster:** a storm with 40 fires takes a little over half of the game code it took, 200 lamps about two thirds. Shadows of a light that stays are worked out once.
+- **Faster:** saving a very long game, by about a quarter, and the save is a quarter smaller. The title no longer reads the whole save in every frame, which made it slow with a big one.
+- **To upgrade (dungeon sample):** nothing breaks. For the fixes take `src/draw.ts`, `modules/editor` and `tools/playtest/bot.js`. Old saves load: a group of foes from the editor that had been met stays gone in them.
+- **To upgrade (floors in the editor):** nothing breaks, and older map files open. A game that plays a map from the editor adds `{ inside: rooms() }` to see the same rooms. In a finished game leave it out: searched furniture is remembered by its place.
+- **Changed:** the still part of the shadows is kept between frames instead of drawn every time.
+- **Changed:** days are brighter, evenings warmer, and room lamps are stronger but stay off while the day is bright. Fewer windows are lit at three in the morning than at eight in the evening. Explosions leave a red glow that lights their smoke, and fires reach further.
+- **Changed:** the lamp kinds of some props: `tubelight` is a `tube`, `terminal`, `serverrack` and `monitors` are a `screen`, `vending`, `kiosk`, `adsign` and `neonbar` are `neon`.
+- **Changed:** messages of more than 45 characters stay longer, up to 7.9 seconds instead of 3.4.
+- **Changed:** the colours in `src/pix.ts` can change while a game runs. A module that kept one in a constant keeps the old colour: read it while drawing.
+- **To upgrade (map editor):** nothing breaks. To use it, copy `modules/editor` and `modules/towns`, take `src/boot.ts` and `src/world.ts`, and add the `editor` line in `package.json` and `modules/editor/main.ts` in `tsconfig.json`.
+- **Changed:** Where walls can break (`g.breaking`), a tree that falls against a house goes through the wall it leans on. Grass and fireflies take half the work.
+- **Changed:** the page takes its name from `productName` in `package.json` and its icon from `icon.png`.
+- **Changed:** `npm test -- settings` fails when two modules want the same key, and `npm test -- unit` looks at `game/director.ts` only in a game that uses the director.
+- **New:** games that a new one took the place of stay under Saved game, up to six of them, and the one that was played least makes room first. `api.past()` lists them. `saveLine(d)` in `boot()` says what one line about a save looks like, for example with the name of the player's character.
+- **New:** the game pauses and saves when its tab goes out of sight, and pauses when another window comes in front or the controller is pulled out. `hush(on)` in `boot()` is called when the page goes out of sight and comes back, so that a game can stop its sound.
+- **To upgrade (cutscenes, tutorials, achievements):** nothing breaks, and old saves load. Copy the folders you want from `modules/`, write `game/scenes.ts`, `game/lessons.ts` and `game/achievements.ts`, add them to the modules in `game/main.ts`, and add their checks to `tests/unit.ts`. A scene that opens a new game also opens every test: `tests/play.cjs` and `tests/shot.cjs` now set `window.skipScenes = true`. The pause menu got two more rows.
+- **Changed:** `g.input` translates keys before anybody asks for them. `g.input.hit('KeyE')` now means "the key for use", wherever the player has put it. Screens made with `menu()` are drawn larger with Large text, and see a width of 480 instead of 640 then.
+- **Changed:** `mix.onPlay` also reports sounds that loop.
+- **To upgrade (settings and languages):** nothing breaks, old saves and settings load, and the new settings start so that a game looks and plays as before. Without another line a game stays in English. To use the languages and captions, add to `game/main.ts` what `templates/empty/main.ts` does with `addLang` and `captions`, and make `game/lang/all.ts` with `export default [];` until you have words of your own. A key that a module asks for and players should be able to move needs a line in `BINDS`. If you keep pictures with text on them, put `era` from `src/pix.ts` into their key, so they are painted anew when the language changes.
+- **Changed:** `play()` on a sound that is a loop says so once in the console. It was silent without a word.
+- **Changed:** blasts are deeper and longer, engines made in code have three stages of revs instead of one, and all footsteps were made anew, with sand, ice, stone, dirt, brush and grating as new kinds of ground.
+- **Faster:** townspeople find their way about three times faster, along the same routes. That was the largest cost in a town for the first seconds after arriving somewhere.
+- **Faster:** moving along the map loads the next piece in about half the time, so the longest frame while driving is shorter.
+- **Faster:** fog and smoke take less than half the time, and next to none on a clear day. The air itself is the same to the last digit.
+- **Faster:** the graphics driver builds the game's programs side by side at the start instead of one after the other.
+- **Changed:** a light first looks which directions have a wall in them and only sends rays there. Moving lights cost a fraction of what they did, and light the same tiles as before.
+- **Faster:** the whole engine once more, looking and playing the same. A frame runs 25 to 60 percent less code and takes 15 to 30 percent less of the processor's time, about a quarter in most scenes. Measured without a graphics card.
+- **Faster:** looking for a way starts with a rough look over blocks of four by four tiles, so a walk takes a third of the tiles. Townspeople may take a slightly different street than before, on average 4 percent longer.
+- **Faster:** what a light or an eye can see is worked out from the walls around it instead of from hundreds of rays.
+- **Faster:** lamps only send moving things to the graphics card when they redraw their shadows, and only where the things are, not their colours.
+- **Changed:** light shines through leaves, and crowns throw soft leafy shadows. Shores, beaches and the edges of roads are ragged instead of cut along tiles, and ground beside water is damp.
+- **Changed:** the weather around the player changes in up to a minute instead of a few seconds, because it has to arrive. `g.atmos.front()` still works at once.
+- **Changed:** a roof that comes down damages vehicles parked under it.
+- **Changed:** `hit` and `snap` in `MATTER` name the new sounds. A game that set its own keeps them.
+- **Changed:** all sounds arrive as late as they are far away, not only those beyond 40 metres, and captions, ducking and startled birds wait with them. "Thunder" is no longer written with the flash.
+- **Changed:** smoke hides everybody from everybody: gunmen from each other, foes from people, and people, animals and bodies from the player. Before, it only counted between the player and foes. Closer than 1.5 m everybody is seen.
+- **Changed:** drums, gas tanks, pumps and transformers blow up by what is in them, and furniture, hay, spilled fuel and oil burn by what they are.
+- **Changed:** a car that keeps pushing somebody strikes them once, companions who wait and animals too. After a second without contact it is a new blow. A module of your own can ask `bumped(g, o, speed)` in `src/humans.ts`.
+- **Changed:** `npm run lang -- de` also lists texts that a general line such as `{a} and {b}` translates by halves, so it may list more than before. `npm test -- looks` fails when a text of the menus is one of them.
+- **Changed:** a condition in `when` of `modules/items` gets the moment as a second argument, so it can ask who was hit. Conditions that take one argument work as before.
+- **Changed:** in the demo the guards of the yard and the people of the gangs are squads. A noise there brings one or two of them, not all.
+- **Changed:** members of one squad pass it on by word of mouth that the player is here. Everybody else still tells their side within 13 metres, as before. Guards on a tower or a roof keep their post when a squad forms.
+- **Changed:** "Repair and fill" in the developer panel also takes the scars away.
+- **Fixed:** "Copy to a file" did nothing when a new game was left before it was saved for the first time.
+- **Fixed:** every new game, load and return to the title left the old world on the graphics card, about 11 MB each time.
+- **Fixed:** the whole world vanished for a moment when the stage changed.
+- **Fixed:** lamps could keep the shadows of the game before, after loading another one.
+- **Fixed:** Auto never lowered the effects on a computer that needed more than a quarter of a second for a frame. It now also steps down sooner when it is very slow, and remembers the level.
+- **Fixed:** when the graphics card drops out (a driver update, a laptop waking up), the game saves, says so and starts again. Before, the picture stayed black.
+- **Fixed:** closing the page could lose the last minutes of a big save.
+- **Fixed:** two sides of foes that fight each other could get stuck for good, because all of one side went for the same enemy, or stood on both sides of a wall. Now each takes the nearest, and they come around the house or in through doors and windows.
+- **Fixed:** several fires beside moving people had all their shadows drawn anew in every frame.
+- **Fixed:** an animal killed by a hit stayed white as long as it lay there.
+- **Fixed:** with `saveKey: false`, New game threw away the save of the game that shares its theme.
+- **Fixed:** a boat no longer sounds like tyres on a road.
+- **Fixed:** the dead kept the white flash of the last blow until they vanished.
+- **Fixed:** the bot of `npm run playtest` could spend its whole time in menus that lead back to each other.
+- **Fixed:** bodies kept the white flash of the last hit.
+- **Fixed:** after a new game or an older save in the same session, enemies did not shoot at the player until the clock had caught up with the game before.
+- **Fixed:** a card that was on the screen while the player changed the language kept the old one.
+- **Fixed:** the pause menu ran off the bottom of the screen when many modules had a line in it.
+- **Fixed:** behind a screen with `live: true` the world went on, but its sounds and music were held back as in a menu. Now they go on too. Cutscenes and all other screens sound as before.
+- **Fixed:** a message (`ui.toast`) wider than the picture ran off the screen on both sides. It is now broken into lines.
+- **Fixed:** the `impact` event of a blast says whose it was: `by` is `'world'` for the grenade of a foe, else `'player'`.
+- **Fixed:** numbers that got worse said "+20% more" and were not translated, and names in small letters ("long coat") were taken apart by the translation.
+- **Fixed:** a message that was on the display when a screen opened stood still on top of it until the screen was closed. Now it waits out of sight and comes back afterwards, and a message that belongs to the screen goes away after its time.
+- **Fixed:** waking up after going down moved the calendar on without telling anybody, so nothing that happens once a day happened. It now sends `newDay` like every other night.
+- **Fixed:** friends who were left far behind caught up on one and the same spot and stayed inside each other, sometimes on the other side of a wall.
+- **Fixed:** foes and animals put out on an upper floor or in a cellar said they were on the ground.
+- **Fixed:** a position that is not a number, from a mistake in a module, could freeze the whole page. Sight lines now stop at once, and the error shows up where it was made.
+- **Fixed:** the key for People (P) was in the list of controls but did nothing. It now opens the people you know, and closes them again. C closes the card of a vehicle again.
+- **Fixed:** the line on an empty list could run off a small screen in a longer language.
+- **Fixed:** changing weapons through the bag in the middle of a reload loaded the other weapon. With a bat in hand that put a broken number among the player's things, and with nothing in hand the player could not attack any more. The reload or swing now stops.
+- **Fixed:** when a new version or module brought an action whose key the player had already given to something else, all moved keys went back to normal. The new action now takes the key that was left free.
+- **Fixed:** the playtest bot called a fast car a trap, because it did not wait for it to roll out.
+- **Fixed:** somebody who began a new game and closed the page in the same moment could find the old game under Continue, because it had been played for longer. A save now says when it was written, and the later one counts.
+- **Fixed:** a picture drawn right after the page became busy could ask for a spark that did not exist yet, and an error stood in the console.
+- **Fixed:** leaves and grass were drawn over tiles without ground (`VOID` or `HOLE`) and hung in the air there.
+- **Fixed:** several armed people who reached a door at the same moment could jam in it for good. Now they let one through at a time.
+- **Fixed:** a game without the skills module showed a "Skills" row in its menus, and picking it stopped the menu.
+- **Fixed:** short colors such as `#222` were drawn as no color at all, for example the bridge of a pair of glasses.
+- **Fixed:** the fight in the world test ran out of time against a foe with a shield, about once in twenty runs.
+- **Fixed:** the test of statuses failed now and then, when its foe was one that cannot burn or freeze.
+- **Fixed:** starting over with a damaged save threw away the good save before it, and an earlier character was lost as soon as the new game was opened again.
+- **Fixed:** two tabs with one game took turns in overwriting each other. Now only the last one that opened it saves, and the other one says so.
+- **Fixed:** a full or blocked storage lost the game without a word. The player is told, and nothing old is deleted before the new copy is safe.
+- **Fixed:** Ctrl with plus, minus and 0 zooms the page again.
+- **Fixed:** a game that stopped before its first picture left the loading screen up for good. Now the page says that it could not start, and why.
+- **Fixed:** the map screen showed a small world as a stamp in the middle of the page.
+- **Fixed:** a damaged save no longer loses the game. A spare from up to ten minutes of play ago and the last save that opened are kept, and are used when the newest fails. When the browser holds two copies and one is cut off, the whole one wins.
+- **Fixed:** loading a save no longer puts back older volume and other settings.
+- **Fixed:** standing behind a building with several floors, you saw the furniture of the upper floors float in the air in front of you.
+- **Fixed:** in the list of controls and in a few cards, long texts ran over their edge.
+- **Fixed:** the volume settings came back louder after a new start: a master volume of 0.5 was heard as 0.7 until somebody moved it. Deep bass started at full whatever was set.
+- **Fixed:** the sound module did not know that the title screen was open, because that opens before it listens. A game without `modules/music` had no music there.
+- **Fixed:** the siren and the helicopter in `LIFE` were never heard. A blast was silent when it was the first of its kind.
+- **Fixed:** a car that rolled backwards kept rolling when you pressed the gas or the handbrake. Both stop it now.
+- **Fixed:** snow, ash, rain and their haze stay above ground. A few flakes used to fall in cellars and caves.
+- **Fixed:** a blast on another floor, inside `g.floors.on()` as well, no longer shows its fire and smoke on the floor of the player. They feel it, and its coals lie where it was. In the open air it is seen at its own height: the street from a balcony, a roof from the street. `g.floors.sight(x, y)` says how high something on another level shows, and `g.fx.at(up, () => ...)` makes particles there.
+- **Fixed:** a game that is loaded in the rain finds the streets as wet as they were. They used to be nearly dry while the walls were still soaked.
+- **Fixed:** the weather goes on while the player sleeps: streets dry, puddles sink, snow falls or melts, and a storm can be over in the morning.
+- **Fixed:** one small fire never burns a way through a wooden wall. Once in a few hundred times it did.
+- **Fixed:** a car or a wreck is cover for whoever crouches behind it. Before, it stopped the player's bullets and let through those of others.
+- **Fixed:** something with `fly: true` runs nobody over from above, and spells on the ground do not reach whoever is in it above 2 metres.
+- **Fixed:** one car in a save that could not be brought back stopped every game after it from opening, a new one too. Such a car is left out, and what another one lacks is put in.
+- **Fixed:** a save that lacks something the engine itself keeps, such as the weather, opens with the value of a new game.
+- **Fixed:** a setting changed right before the page closes is kept.
+- **Fixed:** whoever sits in a car still does after a save in the moment the game was loaded.
+- **Fixed:** the text on a skill card is there to its last word, in small letters where it is long. Before, it was cut off after five lines.
+- **Fixed:** armed people who struck at the place where they had last seen the player hurt them however far away they were by then.
+- **Fixed:** the letters on shop signs ran together on computers that smooth small type, such as most with Windows.
+- **Fixed:** a test that the system stops, such as when memory runs out, counts as failed. `npm test` used to say ok.
+- **Fixed:** `npm test` builds and checks as many things at once as the computer has cores, not all of them, which took 14 GB with the `tools` test.
+- **Fixed:** `npm run bench -- --work` and the budget test stopped on Windows with "reading 'functions'". They looked for the page under an address the browser writes another way.
+- **Fixed:** a town smaller than one block of its style got no streets, and a road to it stopped the map from being made. It has a crossroads now.
+- **To upgrade:** saves from older versions load. New modules do nothing until a game adds them; the new light, sky, plants and way of moving show at once and can be turned back, see below. Unless a line says otherwise, there is nothing to do. `npm run update` brings later versions into a game by itself, once the game has the file `ENGINE_VERSION` that `npm run new` writes.
+- **To upgrade:** nothing breaks, and old saves load. A game that was made from the template earlier stops its sound out of sight with the `hush` line of `templates/empty/main.ts`.
+- **To upgrade:** nothing breaks, and old saves load. A save written by this version does not load in an older one. A game that reads `marks` from a save itself needs `unpackMarks` from `src/marks.ts`. `personDies` now saves up to two seconds later.
+- **To upgrade:** nothing changes until you add the module, and old saves load. To use it, copy `modules/building` and `templates/empty/building.ts` (as `game/building.ts`), and add `building(plans)` to `mods` before atmosphere and sound. It uses the `B` key and down on the pad, which players can move. Without `g.breaking` only what players build can be broken, the rest of the map stays as it was.
+- **To upgrade:** nothing breaks, and old saves load. For meat to throw, add `meat` to `ITEM` in `game/data.ts`, a value for it in `game/goods.ts` and `bait` to `game/wild.ts`. Lines called `beast` in `game/barks.ts` are what guards shout; without them they say something they already know.
+- **To upgrade:** nothing breaks, and old saves load. `zoom` works as before.
+- **To upgrade:** nothing breaks, and old saves load. To use it, copy `modules/creatures`, write a `game/wild.ts` (the demo's is a start), add `creatures(content)` to the modules in `game/main.ts` and `checkWild` to `tests/unit.ts`. Kinds of animals with a `home` then live in one place each and no longer turn up at random.
+- **To upgrade:** nothing breaks. To use them, copy `modules/devtools` and `src/kit.ts`, take `build.cjs`, `tools/export.cjs` and `src/decl.d.ts`, and add `...(DEV ? [devtools()] : [])` to the modules in `game/main.ts`.
+- **To upgrade:** nothing breaks, and old saves load. To use it, copy `modules/director`, take `src/pulse.ts`, `src/tension.ts`, `src/game.ts`, `src/api.ts`, `src/props.ts` and `src/lang`, write a `game/director.ts` (the demo has one) and add `director(...)` to the modules in `game/main.ts`, before atmosphere. Set `window.noDrama = true` in tests of other things.
+- **To upgrade:** nothing breaks, and old saves load. To use it, copy `modules/factions`, write a `game/factions.ts`, and add `factions(...)` to the modules in `game/main.ts` and `checkFactions` to `tests/unit.ts`.
+- **To upgrade:** nothing. `breaking: { falls: false }` keeps roofs and floors up. Old saves load; new ones have one more field, `falls`.
+- **To upgrade:** nothing breaks, and old saves load. Damage, reach, aim and noise are as they were. A game that wants the old feel sets `g.settings.feel = 0` in `prepare`.
+- **To upgrade:** nothing changes without `flow`, and old saves load. A boat now has a field `moored`: with a current it stays where the player went ashore.
+- **To upgrade:** nothing breaks, and nobody shoots differently until a game turns it on. The new crosshair shows everywhere.
+- **To upgrade:** nothing breaks. To use it, add `hacking()` to `mods` and write `game/hacks.ts`. It takes `T` and a press of the left stick.
+- **To upgrade:** nothing breaks, and old saves load. A cut without `z` looks as before.
+- **To upgrade:** nothing breaks. To use it, copy `modules/interiors` and call `planner.draw(...)` in `genCell`. In a finished game, only do so for new buildings: searched furniture is remembered by its place.
+- **To upgrade:** nothing breaks, and old saves load. To use it, copy `modules/law`, write a `game/law.ts`, and add `law(content)` to the modules in `game/main.ts`, before atmosphere and sound.
+- **To upgrade:** nothing breaks, and old saves load. The picture looks different. For the old one, set `light: 1` in the settings your game starts with, or choose Low in the game.
+- **To upgrade:** nothing breaks, and old saves load. If your game had its own `sky()` in `src/draw.ts`, put its colours into `SKY`. If it looks for lamps by `kind`, see the line above.
+- **To upgrade:** nothing breaks, and old saves load. A game with its own `ui.drawToasts` can read `toast.life`, the seconds a message stays.
+- **To upgrade:** nothing breaks, and a game without the line looks as before. To use it, add `menus` to `boot()` in `game/main.ts`.
+- **To upgrade:** nothing breaks. A game with a sound engine of its own needs no `prepare`.
+- **To upgrade:** nothing changes until you add the module, and old saves load. To use it, copy `modules/loose` and add `loose()` to `mods` before `vehicles`. If you replace the engine but keep your own copy of `modules/vehicles`, take the new one as well, or cars make things vanish instead of pushing them.
+- **To upgrade:** nothing breaks, and old saves load. Games with `modules/items` get "Combine three" and "Make it better" at the workbench. `upgrade: []` in `goods.ts` leaves the second one out. Rarities, powers and sets appear once `goods.ts` has them. `game/finds.ts` has a set of them to start from: `...finds` in `goods.ts` takes it in, and so does `examples/loot/goods.ts`.
+- **To upgrade:** nothing breaks. A game that draws messages itself reads `ui.news` instead of `ui.toasts`, to show only those that belong on the display now.
+- **To upgrade:** nothing breaks, and old saves load. A `Site` of your own for the rules of `modules/building` may have the new `parked()`, and works without it.
+- **To upgrade:** nothing breaks, and old saves load. If your game did its own work on `wake` because `newDay` was missing, take it out.
+- **To upgrade:** nothing breaks, old saves load, and without the module the two looping tracks play as before. To use it, copy `modules/music`, take the newer `modules/sound`, add `const band = music({ sound, style: 'dusk' })` and put `band` after `soundModule` in `mods`. Map cells with a prop called `radio` get a radio that works.
+- **To upgrade:** nothing breaks, and old saves load. To use it, copy the folder and add `nature()` to the `mods` in `game/main.ts`, before atmosphere and sound. Without a year in the climate the plants look as they did.
+- **To upgrade:** copy `build.cjs`, `shell.html`, `tools/export.cjs`, `tools/update.cjs`, `LICENSE` as `ENGINE_LICENSE`, and the new lines in `package.json`.
+- **To upgrade:** nothing. Older saves open as before.
+- **To upgrade:** nothing breaks. Without the switch everything is as before.
+- **To upgrade:** nothing breaks, old saves load, and nobody changes: people without the new parts in their look are drawn as before. To use it, copy `modules/looks` and add `looks({ menu: 'Your looks' })` to the modules in `game/main.ts`, before the atmosphere. `everyone: true` also gives the people you already have a body and a face, in the clothes they wear. Residents get whole outfits from `make()`, see `game/residents.ts`.
+- **To upgrade:** nothing changes until you add the module. To use it, copy `modules/reactions`, and add `reactions()` to `mods` before atmosphere and sound. Old saves load. Props that break then spill what was in them: `reactions({ leaks: { barrel: null } })` keeps one dry.
+- **To upgrade:** nothing breaks. Calls without options look and work as before.
+- **To upgrade:** nothing. Lights without `round` look as before.
+- **To upgrade:** nothing breaks, and old saves load. To use it, copy `modules/routines`, write a `game/residents.ts`, and add `routines({ town, lines })` to the modules in `game/main.ts`, before atmosphere and sound.
+- **To upgrade:** nothing to do. To stop the sound out of sight, pass `hush: (on) => { on ? mix.ctx?.suspend() : mix.ctx?.resume(); }`. Page scripts that let the game run by itself set `window.manual = true`, or it pauses when they lose focus. If a module's `load()` throws on damaged data, the save before it is tried.
+- **To upgrade:** nothing breaks. To get the message about a game that did not start, take the new `shell.html`.
+- **To upgrade:** nothing. Your own props and models get their snow by themselves, and old saves load.
+- **To upgrade:** nothing breaks, and old saves load. Players who had turned a volume down will hear it as low as they had set it.
+- **To upgrade:** nothing breaks, and old saves load. For a player on foot or on wheels everything sounds as before.
+- **To upgrade:** nothing breaks, and games keep their own `game/sounds.ts`. Echoes, walls, leaves, choirs of birds and engines come by themselves. For the single birds and animals build `LIFE` from the lists in `modules/sound/src/life.ts`, and for the new kinds of ground copy `FLOOR`, both as in the engine's `game/sounds.ts`.
+- **To upgrade:** nothing breaks, but guards act differently without a switch: they hear steps by the ground, hear less through walls, and search ahead of where they last saw the player.
+- **To upgrade:** nothing. To use it, copy the folder.
+- **To upgrade:** nothing breaks. A game that already has a file with one of these names in `game/<part>/` or `modules/<name>/` will see it run with `npm test`.
+- **To upgrade:** nothing breaks. To use it, copy `modules/towns` and `tools/map.cjs`, and `build.cjs`, `tests/run.cjs` and `tests/browser.cjs` for the examples.
+- **To upgrade:** nothing breaks, and old saves load. Copy `modules/traffic` and `modules/vehicles`.
+- **To upgrade:** nothing breaks, and old saves load. To use it, take `modules/vehicles` and `modules/traffic`, give it your roads (`game/roads.ts` shows how) and add it to the modules in `game/main.ts`, after vehicles. With `modules/law`, pass `drive: wheels.drive` to put its officers in cars, and give the force a `car`.
+- **To upgrade:** nothing breaks, and old saves load. Maps keep their trees, which look different. A game that painted its own `leaves`, `needles` or `bark` keeps the plants it has: write `export const PLANTS = 'drawn'` in `game/art.ts` to get the new ones, or `'plain'` to keep the old ones in any other game. The demo's grass colours in `game/art.ts` are a little greener.
+- **To upgrade:** nothing breaks, and old saves load. Games with `modules/water` get the new look on a graphics card; the player can go back to Plain, and a game that wants only the old one sets `gfx.water.force = 1`. Props that stand in water should reach down to the bed, because it can be seen now.
+- **To upgrade:** nothing changes until you add the module: water stays flat and keeps people out. To use it, copy `modules/water`, add `water()` to `mods` before atmosphere and sound, and place boats with spots tagged `boat.rowboat`, `boat.motorboat` or `boat.launch`. Old saves load.
+- **To upgrade:** nothing breaks, and old saves load. A game without a climate has no seasons, as before.
+- **To upgrade:** nothing. `breaking: { life: false }` switches all of it off. Nothing new is saved.
+- **To upgrade:** nothing breaks, nothing new is saved, and without `g.breaking` all stays as it was. `breaking: { marks: false }` leaves out the marks and the dust. If your game has its own `modules/sound`, copy the whole folder over: `src/matter.ts` and `src/falls.ts` play names that an older one does not know.
+- **To upgrade:** nothing breaks. Without `g.breaking` everything stays as it was.
+- **To upgrade:** nothing breaks. Without `g.breaking` everything stays as it was, and old saves load.
+- **To upgrade:** nothing breaks, and old saves load. A game that wants it adds `animals()` to its modules, after `creatures` and before atmosphere and sound, as `game/main.ts` does. Leave it out and animals look as before. Kinds of your own in `BEASTS` get a coat from their colours, or one you describe: see its README.
+- **To upgrade:** nothing breaks and nothing new is saved. `mix.paths = false` and `mix.speed = 0` bring the old walls, doors, rain and delay back. Foes and guards hear as before until a game sets `g.hearing`. A game whose own `INDOOR` in `sounds.ts` names an echo for a building keeps it: write `'room'` there to let a long narrow building be a corridor or a tunnel. A caption for `radio.song` is not there by itself: `captions({ words: { 'radio.song': ['Music on a radio', 1] } })`.
+- **To upgrade:** nothing breaks, and old saves load. A blast or fire without a fuel keeps its look. `g.atmos.fires = { plain: true }` brings everything back as it was; `front`, `columns`, `vents`, `sight` and `glow`, each set to `false`, turn off one part.
+- **To upgrade:** nothing breaks, and old saves load: marks from before count as made on the day of loading. To use it, copy the folder, add `ground()` to the `mods` in `game/main.ts` before nature, atmosphere and sound, and add `mudprints`, `reddrops`, `skidmarks` and `wheelmud` to the end of `MARKS` in `game/art.ts`. Without those four names the marks on hard ground are left out. Without the module everything is as before.
+- **To upgrade:** nothing breaks, and old saves load. A game without the module looks as before. To use it, copy `modules/motion`, `src/poses.ts` and `src/faces.ts` with the rest of `src`, and put `motion()` into `mods` after `looks()`.
+- **To upgrade:** nothing breaks, and old saves load. A game without the module plays as before. To use it, copy `modules/powers`, put `powers({ powers: { ... } })` into `mods` after `reactions`, and add its cards with `Object.assign(CARDS, spells.cards)` before `boot`. Set `spells.on = false` to switch it off, or `powers(content, { combos: false })` for powers without combinations. With combinations on, weapons that chill freeze foes who are wet.
+- **To upgrade:** nothing breaks, and old saves load. To use it, copy the folder, put `squads()` into `mods` after what brings armed people into your world, and add the lines about squads from `src/lang`. Leave the module out, or set `crew.on = false`, and everybody thinks for themselves as before. A place your story depends on can keep its posts: `camps: { yard: { posts: 'keep' } }`.
+- **To upgrade:** nothing changes until a game sets `g.patina`, and old saves load. A new one from the template has the line already. Level Low looks as before with it as well.
+- **To upgrade:** nothing breaks. Maps and saves from before are the same tile for tile. To use it, copy `modules/worldgen`, `modules/towns`, `modules/editor`, `tools/map.cjs` and `tools/world.cjs`. A released game keeps its country as a file and does not make it anew, because a later version of the generator may give another map for the same number.
+
+## 1.5.0
+
+- **Added:** `modules/items`: clothes with random extras and a look, loot tables (nested, with luck, conditions, one of a kind, and an end to bad luck), crafting, shops whose prices move with stock, place and how the keeper feels about the player, and chests. `checkGoods` finds mistakes in the content, also recipes and prices that would make endless money.
+- **Added:** `g.statFrom` in `src/game.ts`: any module can add to a stat. `rows` in the options of companions adds lines to somebody's screen.
+- **Changed:** a lowered stat reads as "5% more noise" instead of "-5% less noise" (`statText` in `game/stats.ts`).
+- **Changed:** the workbench first asks what you want to do. In the demo, taking things from the shop is theft if the shopkeeper sees it.
+- **To upgrade:** nothing breaks, and old saves load. To use it, copy `modules/items`, `game/goods.ts` and the icons in `src/pix.ts`, and add `items(...)` to the modules in `game/main.ts` and `checkGoods` to `tests/unit.ts`.
+
+## 1.4.0
+
+- **Added:** `npm run playtest`: bots that play the built game and report crashes, traps, slow places, broken texts, what a save loses, and content that leads nowhere. See `tools/playtest/README.md`.
+- **Fixed:** names of pins at the right edge of the map ran off the screen.
+- **To upgrade:** copy `tools/playtest.cjs`, `tools/playtest/` and `tests/browser.cjs`, and add the `playtest` line in `package.json`. It also plays builds of the engine from before 1.0 with `--file`.
+
+## 1.3.0
+
+- **Added:** levels. Upper floors, cellars, tunnels, balconies and roofs to walk on, joined by stairs. Foes and followers use the stairs too, doors, loot and marks are kept for each level, and rails can be climbed over. Companions come along, wait and live on any level. See "Levels" in the README.
+- **Fixed:** the view through walls in front of the player no longer cuts holes in walls and roofs behind the player.
+- **Fixed:** a companion who was waiting and is sent home now walks there.
+- **To upgrade:** nothing breaks, old saves load, and a map without levels stays as it is. A module that keeps its own list of actors should look them up with `g.person(pid)`, because `g.people` holds only those on the player's level. `Building.H` now counts all storeys, and a storey is 3 m.
+
+## 1.2.0
+
+- **Added:** `modules/companions`: named people who see what the player does, tell each other, form opinions with reasons, travel along, live at home and die for good. The demo has two.
+- **Added:** `src/menu.ts`: a list screen with details beside it, for pad, keys and mouse. New modules use it.
+- **Fixed:** the test of fire failed one time in thirty, when the foe was one that burns by itself.
+- **To upgrade:** nothing breaks, and old saves load. To use companions, copy the folder and `src/menu.ts`, write a `game/people.ts`, and add the lines for `friends` in `game/main.ts`.
+
+## 1.1.0
+
+- **Added:** `modules/story`: conversations with choices, jobs, consequences that arrive later, calls, a journal, and a checker that finds dead ends. The demo's neighbour now uses it.
+- **Fixed:** the test of the skill cards failed at random, because Blade Fan was played before the player had turned.
+- **To upgrade:** nothing breaks, and old saves load. To use it, copy `modules/story`, write a `game/story.ts`, add `story(content)` to the modules in `game/main.ts`, and take the `journal` line in `KEYS` in `src/pix.ts` and the story check in `tests/unit.ts`.
+
+## 1.0.0
+
+First version of the shared engine.

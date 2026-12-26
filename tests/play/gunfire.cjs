@@ -1,0 +1,28 @@
+// Gunfights in the running game: a line before each enemy shot, stepping aside, the crosshair, and guns that keep firing.
+const { play } = require('../play.cjs'), { setup } = require('./law.cjs');
+play(async ({ ev, ok, shot }) => {
+  await ev(() => {
+    window.skipScenes = true; api.newGame(); watch.options.force = () => null; step(20); g.flags.noFoes = 1; g.hour = 12; g.weather.rain = g.weather.fog = 0; const y = hacks.hacks.devices.get('yard.gate'); window.AT = { x: y.x + 3, y: y.y + 4.5 }; const p = g.player; p.x = AT.x; p.y = AT.y; g.world.focus(p.x, p.y, true); while (g.world.queue.length) g.world.pump(4); hacks.hacks.dev('yard.gate').off = true; (g.flags.fcamp ||= {}).yard = { side: 'yard', clear: 1 }; /* the yard has nobody left who joins in */
+    window.shooter = (kit) => { g.people = []; g.foes = []; g.animals = []; const o = g.spawnFighter({ pid: 'gun' + Math.random(), side: 'range', hostile: true, kit, x: AT.x - 9, y: AT.y, a: 0, post: { x: AT.x - 9, y: AT.y, a: 0 }, look: { ...g.player.look } }); o.sus = 1; o.tough = 0; return o; };
+    // plays until the shooter has fired n first rounds. side: how fast the player steps aside once the line is white
+    window.duel = (kit, n, side) => { const o = shooter(kit), p = g.player, r = { shots: 0, warned: 0, white: 0, hits: 0, dodged: 0, least: 9 }; let from = 0, first = 0, hp = 100, was = 0; const off = g.bus.on('dodgedShot', () => r.dodged++); for (let i = 0; i < 60 * 60 && r.shots < n; i++) { p.hp = 100; p.inv = 0; p.crouch = false; o.hp = o.hpMax; o.spot_ = null; o.dT = 9; const w = o.warn && g.t - o.warn.t < 0.05 ? o.warn : null; if (w && !from) from = g.t; if (w?.lock) { if (!first) first = g.t; p.y += side / 60; } const mag = o.mag, nb = o.nb || 0; step(1); if (o.mag < mag && !nb) { r.shots++; if (from) r.warned++; if (first) { r.white++; r.least = Math.min(r.least, g.t - first); } if (p.hp < 99.9) r.hits++; from = first = 0; p.y = AT.y; } if (!o.warn || g.t - o.warn.t > 0.1) from = first = 0; } off?.(); return r; };
+  });
+  const still = await ev(() => duel('rifle', 14, 0)); ok(still.shots === 14 && still.warned === 14 && still.white === 14 && still.least > 0.2, 'every shot comes with a line that turns white in time ' + JSON.stringify(still)); ok(still.hits >= 5, 'and whoever stands still gets hit');
+  const aside = await ev(() => duel('rifle', 14, 5)); ok(aside.shots === 14 && aside.hits === 0 && aside.dodged >= 14, 'a sprint aside makes it miss ' + JSON.stringify(aside));
+  await ev(() => { const o = shooter('rifle'); for (let i = 0; i < 900 && !(o.warn?.lock && g.t - o.warn.t < 0.05); i++) { g.player.hp = 100; step(1); } }); await shot('gunfire-line');
+  const marks = await ev(() => { const o = shooter('club'), p = g.player, w = p.weps.findIndex((q) => q?.base === 'pistol'), r = {}; if (w < 0) return 'no pistol'; p.slot = w; p.ready = 1; p.x = AT.x; p.y = AT.y; o.y = AT.y; o.x = AT.x - 6; p.a = Math.PI; g.aimX = AT.x - 6; g.aimY = AT.y; r.hit = g.aimMark().on; p.a = Math.PI / 2; g.aimX = AT.x; g.aimY = AT.y + 5; r.clear = g.aimMark().on; const tight = g.aimMark().spread; p.kick = 1.5; r.wider = g.aimMark().spread > tight * 2; step(150); r.settled = !(p.kick > 0); return r; }); ok(marks.hit === 'hit' && marks.clear === 'clear' && marks.wider && marks.settled, 'the crosshair knows what it points at and how far the gun strays ' + JSON.stringify(marks));
+  const auto = await ev(() => { g.people = []; const p = g.player, w = p.weapon, shots = () => { let n = 0; step(20); const old = w.ammo = 8; p.anim = { k: 'none', t: 0, d: 1 }; const down = g.input.a, hit = g.input.ah; let first = true; g.input.a = (k) => k === 'attack' || k === 'ready'; g.input.ah = (k) => k === 'attack' && first; for (let i = 0; i < 60; i++) { step(1); first = false; } g.input.a = down; g.input.ah = hit; n = old - w.ammo; return n; }; const one = shots(); BASES.pistol.auto = true; const many = shots(); delete BASES.pistol.auto; return { one, many }; }); ok(auto.one === 1 && auto.many >= 3, 'an ordinary gun fires once for each press, an automatic one goes on ' + JSON.stringify(auto));
+  // a game that did not ask for the lines: nobody warns, and stepping aside is no rule
+  const plain = await ev(() => { g.warnShots = false; const r = duel('rifle', 14, 5); g.warnShots = true; return r; }); ok(plain.shots === 14 && plain.warned === 0 && plain.dodged === 0, 'without warnShots enemies shoot as they always did ' + JSON.stringify(plain));
+  // officers of the law who are told to shoot, with the lines and without
+  await ev(() => { delete watch.options.force; }); await ev(setup);
+  for (const on of [true, false]) {
+    const r = await ev((on) => {
+      calm(); g.warnShots = on; const at = watch.officers()[0], p = g.player; go(at.x + 9, at.y + 14); g.spawnPerson({ pid: 'see' + on, x: p.x + 3, y: p.y, look: { ...p.look }, mode: 'stand', noLook: true, hp: 900, hpMax: 900 }); for (let i = 0; i < 6; i++) watch.commit('murder', { seenBy: ['see' + on], loud: true });
+      const r = { shots: 0, first: 0, warned: 0, dodged: 0 }, mags = new Map(); g.bus.on('dodgedShot', () => r.dodged++);
+      let i = 0; for (; i < 60 * 50 && r.first < 4; i++) { p.hp = 100; const L = g.people.filter((o) => /^law:/.test(o.pid) && o.fi && !o.dead).map((o) => [o, o.mag, o.nb || 0, !!o.lock]); if (ui.screen) ui.closeAll(); step(1); for (const [o, mag, nb, lock] of L) if (o.mag < mag && o.tgt === p) { r.shots++; if (!nb) { r.first++; if (lock) r.warned++; } } }
+      r.secs = Math.round(i / 60); return r;
+    }, on);
+    ok(r.first >= 4 && (on ? r.warned === r.first : r.warned === 0 && r.dodged === 0), `officers shoot ${on ? 'after a line' : 'as before without it'} ${JSON.stringify(r)}`);
+  }
+});

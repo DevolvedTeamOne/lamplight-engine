@@ -1,0 +1,66 @@
+// People, clothes, weather and dirt, without a browser. Run: npm test -- looks
+import type { Look } from '../../src/api';
+import { detail, figure } from '../../src/figure';
+import { Parts } from '../../src/parts';
+import { human, wearing, type Pose } from '../../src/rig';
+import { T } from '../../src/tex';
+import { BEARDS, CUTS, GEAR, HAIR, HATS, LEGS, MARKS, MASKS, NECKS, PACKS, PRINTS, SHOES, SPECS, styleOf } from '../../src/wear';
+import { checkWardrobe } from './check';
+import { PAGES, colours, fields, shuffle, turnField } from './fields';
+import { ALIKE, apart, crowd, differ, flesh, make, shelter, skyOf, wrap } from './make';
+import { add, dirty, old, pass, wash, wound, type Around } from './soil';
+import type { Soil } from '../../src/wear';
+import { WARDROBES, town } from './wardrobe';
+let bad = 0, n = 0; const ok = (c: any, what: string) => { n++; if (!c) { bad++; console.log('  FAIL ' + what); } };
+const F = [1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4, 0] as any, draw = (L: Look, s: Pose = {}) => { const P = new Parts(); human(P, F, L, s); return P; }, count = (P: Parts) => P.n.reduce((a, b) => a + b), sum = (P: Parts) => P.buf.reduce((t, b, k) => { for (let i = 0; i < P.n[k] * 20; i++) if (i % 20 !== 16) t += b[i] * (1 + (i % 7)); return t; }, 0); // 16 is the number of a surface, which may change
+
+{ // people of older games are drawn part for part as they were in version 1.1. The numbers were taken from the drawing before bodies of their own came in; if the pose itself changes on purpose, take them again
+  const L: Look[] = [{ skin: '#d49a72', hair: '#8a3a24', hairStyle: 'thin', top: '#6b5a7a', top2: '#8a4a40', topKind: 'jacket', legs: '#3a3a40', shoes: '#2a2422', build: 1.05, beard: '#8a3a24', hat: 'cap', hatCol: '#223344', pack: '#6a4a30', cloth: 'plaid', cuffs: true }, { skin: '#5c3a28', hair: '#1a1718', hairStyle: 'long', top: '#3f6a5a', topKind: 'dress', legs: '#34435a', shoes: '#2a2422', height: .95, bag: '#5a3a28', glasses: true }, { skin: '#b9805a', hair: '#7a5230', hairStyle: 'curly', top: '#4b6486', topKind: 'coat', legs: '#2c3440', shoes: '#b9805a', harness: '#222222', stripe: '#ffee00', hat: 'helmet', ragged: true, belly: '#aa8888' }];
+  const S: Pose[] = [{}, { ph: 1, amp: 1 }, { ph: 2, amp: 1, run: 1 }, { sit: 1 }, { crouch: 1, ph: 3, amp: .6 }, { fall: 1, fallTo: 1.2 }, { husk: true, limp: .5, jaw: 1, amp: .8, ph: 2 }, { hr: [.4, -.2, 1.2], hl: [.4, .2, 1.2], wd: [1, 0, 0], tw: .3, head: [.3, .2] }];
+  const now = L.map((l) => S.map((s) => { const P = draw(l, s); return [count(P), Math.round(sum(P) * 10) / 10]; })), was = RECORD();
+  if (process.argv.includes('--record')) console.log(JSON.stringify(now)); now.forEach((r, i) => r.forEach((q, k) => ok(q[0] === was[i]?.[k]?.[0] && Math.abs(q[1] - was[i][k][1]) < .25, `plain person ${i} in pose ${k} is drawn as before: ${q} instead of ${was[i]?.[k]}`))); ok(!wearing.of, 'nobody has touched them');
+}
+{ // every name in the wardrobes means something
+  for (const [w, W] of Object.entries(WARDROBES)) { const bad = checkWardrobe(W); ok(!bad.length, `${w}: ${bad.join(', ')}`); }
+  { const bad = checkWardrobe({ ...town, outfits: { ...town.outfits, odd: { top: ['jaket'], dyes: ['nocolor'], legs: ['jeans'], legDyes: ['denim'], shoes: ['boot'], shoeDyes: ['#123456'], hat: [1, ['cap', 'crwon']] } } }); ok(bad.length === 3 && bad[0] === 'odd: no jaket', 'a wrong name in a wardrobe is found: ' + bad.join(', ')); }
+  for (const [t, name] of [[HAIR, 'hair'], [BEARDS, 'beard'], [HATS, 'hat'], [SPECS, 'glasses'], [MASKS, 'mask'], [NECKS, 'neck'], [PACKS, 'pack']] as const) for (const k in t) for (const p of (t as any)[k]) ok(!p.tex || T[p.tex] !== undefined, `${name} ${k}: no surface ${p.tex}`); for (const k in CUTS) ok(!CUTS[k].tex || T[CUTS[k].tex!] !== undefined, `cut ${k}: no surface`);
+}
+{ // the same number gives the same person, and a crowd has no twins
+  for (const [w, W] of Object.entries(WARDROBES)) {
+    const a = make({ seed: 5, trade: 'mechanic', age: 44 }, W), b = make({ seed: 5, trade: 'mechanic', age: 44 }, W); ok(JSON.stringify(a) === JSON.stringify(b), w + ': the same number gives the same person'); ok(JSON.stringify(JSON.parse(JSON.stringify(a))) === JSON.stringify(a) && !JSON.stringify(a).includes('null'), w + ': a look can be saved');
+    const C = crowd(80, W, (i) => ({ seed: 900 + i })); let twins = 0, near = 0; for (let i = 0; i < C.length; i++) for (let k = 0; k < i; k++) { if (JSON.stringify(C[i]) === JSON.stringify(C[k])) twins++; if (differ(C[i], C[k]) < ALIKE) near++; } ok(!twins, w + ': twins in a crowd'); ok(near < 6, `${w}: ${near} pairs out of 3160 look much alike`);
+    ok(new Set(C.map((l) => l.skin)).size > 6 && new Set(C.map((l) => l.fig!.cut)).size > 10 && new Set(C.map((l) => l.topKind)).size > 5, `${w}: variety ${new Set(C.map((l) => l.skin)).size} ${new Set(C.map((l) => l.fig!.cut)).size} ${new Set(C.map((l) => l.topKind)).size}`); ok(C.every((l) => l.fig!.age! >= 18), w + ': grown people'); const h = C.map((l) => l.height || 1); ok(Math.max(...h) < 1.16 && Math.min(...h) > .82, 'heights');
+    const [l, s] = apart({ seed: 900 }, W, C); ok(s !== 900 && differ(l, C[0]) > 0 && JSON.stringify(make({ seed: s }, W)) === JSON.stringify(l), w + ': somebody who looks like another is made from the next number, which can be kept');
+  }
+  for (const [trade, cut] of [['mechanic', ['overalls', 'boiler', 'tee', 'shirt', 'vest']], ['police', ['uniform']], ['doctor', ['lab', 'tee', 'uniform']], ['shopkeeper', ['apron']]] as const) for (let i = 0; i < 12; i++) ok((cut as readonly string[]).includes(make({ seed: i, trade }, town).topKind), 'dressed for work: ' + trade);
+  const W = { ...town, sides: { red: { dyes: ['#c2453a'] } } }, R = Array.from({ length: 20 }, (_, i) => make({ seed: i, side: 'red' }, W)); ok(R.every((l) => l.top === '#c2453a' || l.hatCol === '#c2453a' || l.neckCol === '#c2453a') && R.every((l) => l.gear?.some((g) => g.startsWith('armband'))), 'a gang wears its colour');
+}
+{ // plain looks get a body and keep what they had
+  const L: Look = { skin: '#b9805a', hair: '#3a2a20', hairStyle: 'short', beard: '#3a2a20', top: '#4b6486', topKind: 'uniform', legs: '#2c3440', shoes: '#2a2422', hat: 'cap', hatCol: '#1c2430' }, a = flesh(L, 7, town); ok(a.fig && ['skin', 'hair', 'top', 'topKind', 'legs', 'shoes', 'hat', 'hatCol', 'beard', 'hairStyle'].every((k) => (a as any)[k] === (L as any)[k]), 'same clothes and colours'); ok(!L.fig, 'the plain one stays plain'); ok(flesh(a, 9, town) === a, 'nobody is changed twice');
+  const crew = Array.from({ length: 12 }, (_, i) => flesh(L, i, town, true)); ok(new Set(crew.map((l) => l.skin + l.hair + l.fig!.cut)).size > 9 && crew.every((l) => l.top === L.top && l.hat === 'cap'), 'a crew in one uniform has twelve faces'); ok(flesh({ ...L, belly: '#aa8888' }, 3, town).fig!.gut === 1, 'a belly stays a belly');
+}
+{ // weather
+  ok(skyOf({ rain: 0, cold: .2 }) === 0 && skyOf({ rain: .6, cold: .2 }) === 2 && skyOf({ rain: 0, cold: .8 }) === 1 && skyOf({ rain: 1, cold: 0, snow: .5 }) === 3 && skyOf(null) === 0, 'what the weather asks for');
+  const C = crowd(60, town, (i) => ({ seed: i })), cold = C.map((l, i) => wrap(l, i, 1, town)), wet = C.map((l, i) => shelter(wrap(l, i, 2, town), i, town)); ok(wrap(C[0], 1, 0, town) === C[0], 'fair weather changes nothing'); ok(cold.filter((l, i) => l.topKind !== C[i].topKind).length > 25 && cold.every((l) => l.shoeKind !== 'sandal'), 'coats in the cold'); ok(cold.every((l, i) => l.skin === C[i].skin && l.fig === C[i].fig), 'it is still them');
+  const u = wet.filter((l) => l.umbrella).length, h = wet.filter((l) => l.hood).length; ok(u > 8 && u < 45 && h > 1, `umbrellas ${u}, hoods ${h}`); ok(C.every((l, i) => !shelter(l, i, town, false).umbrella), 'no umbrella with full hands'); ok(JSON.stringify(wrap(C[3], 3, 1, town)) === JSON.stringify(cold[3]), 'always the same coat');
+}
+{ // dirt
+  const A: Around = { rain: 0, snow: 0, cold: .2, wet: 0, indoors: false, soft: 1, walked: 0 }, go = (s: Soil, a: Partial<Around>, secs: number) => { for (let t = 0; t < secs; t += .3) pass(s, { ...A, ...a }, .3); return s; };
+  const mud = go({}, { wet: .8, walked: 1.5 }, 60); ok(mud.mud! > .5 && mud.mud! <= .8, 'a minute through wet mud ' + mud.mud); ok((go({}, { walked: 1.5, soft: 0, wet: .8 }, 60).mud || 0) === 0, 'streets are clean'); ok(go({}, { walked: .8 }, 60).mud! < .2, 'dry earth hardly shows');
+  const wet = go({}, { rain: 1 }, 40); ok(wet.wet! > .95, 'soaked'); ok((go({ wet: 1 }, { indoors: true }, 80).wet || 0) < .1, 'dry again in a room'); ok(go({ wet: 1 }, { indoors: true, warm: 1 }, 6).wet! < .3, 'and sooner at a fire'); ok(go({ mud: .8, blood: .8 }, { rain: 1 }, 60).mud! < .5, 'rain rinses'); const swam = go({ mud: .8, blood: .8, soot: .5 }, { water: 1 }, 8); ok(!swam.mud && !swam.blood && !swam.soot && swam.wet === 1, 'a swim cleans ' + JSON.stringify(swam));
+  const snow = go({}, { snow: 1, cold: .9 }, 60); ok(snow.snow! > .3, 'snow settles'); const m = go(snow, { indoors: true }, 12); ok(!m.snow && m.wet! > 0, 'and melts inside'); const s: Soil = { seed: 4 }; wound(s, .3); ok(s.blood! > .2, 'a wound shows'); add(s, 'blood', -9); ok(s.blood === undefined && !dirty(s), 'gone is gone'); s.band = 1; ok(go(s, {}, 310).band === undefined, 'the bandage comes off'); s.mud = 1; wash(s); ok(!dirty(s) && s.seed === 4, 'washed'); ok(JSON.stringify(old((q) => q / 7)) === JSON.stringify(old((q) => q / 7)), 'the same old dirt');
+}
+{ // what the creator offers
+  for (const [w, W] of Object.entries(WARDROBES)) { const Q = fields(W), L0 = make({ seed: 3 }, W); ok(new Set(Q.map((f) => f.key)).size === Q.length, w + ': every field once'); ok(Q.every((f) => PAGES.includes(f.page)), 'pages'); ok(colours(W).length > 20, 'colours');
+    for (const f of Q) { const before = JSON.stringify(L0); let L = L0; for (let i = 0; i < 70; i++) { L = turnField(f, L, i < 50 ? 1 : -1); const v = f.get(L); ok(f.kind === 'slide' ? v >= f.min && v <= f.max : f.list.includes(v), `${w}.${f.key}: ${v}`); } ok(JSON.stringify(L0) === before, f.key + ' changes a copy'); ok(!/null|undefined/.test(JSON.stringify(L)), f.key + ' leaves nothing behind'); }
+    const S = shuffle(L0, W, 77, Q, 'Clothes'); ok(S.skin === L0.skin && S.fig!.cut === L0.fig!.cut && S.top !== L0.top, w + ': luck for one page leaves the rest'); ok(JSON.stringify(shuffle(L0, W, 5, Q)) === JSON.stringify(shuffle(L0, W, 5, Q)), 'luck repeats with the same number'); ok(fields(W, (k, v) => k !== 'hat' || v === 'cap').every((f) => f.key !== 'hat' || f.list.every((v) => !v || v === 'cap')), 'a game can leave things out'); }
+}
+{ // everything that can be worn can be drawn, in every pose, and stays cheap
+  const base = make({ seed: 8 }, town), poses: Pose[] = [{}, { ph: 1.3, amp: 1, run: 1 }, { sit: 1 }, { crouch: 1, amp: .5, ph: 4 }, { fall: 1, fallTo: 2 }], fine = (L: Look, what: string, s?: Pose) => { for (const p of s ? [s] : poses) { const P = draw(L, p), q = sum(P); ok(Number.isFinite(q), what + ' has a number that is none'); ok(count(P) < 150, `${what} takes ${count(P)} parts`); } };
+  for (const f of [2, 0, 1]) { detail.fine = f; for (const k in HAIR) fine({ ...base, hairStyle: styleOf(k), hat: undefined, fig: { ...base.fig, cut: k, tip: '#ff00aa' } }, 'hair ' + k, {}); for (const k in BEARDS) fine({ ...base, beard: '#332211', fig: { ...base.fig, shave: k } }, 'beard ' + k, {}); for (const k in HATS) fine({ ...base, hat: k, hatCol: '#884422' }, 'hat ' + k, {}); for (const k in SPECS) fine({ ...base, specs: k }, k, {}); for (const k in MASKS) fine({ ...base, mask: k }, k, {}); for (const k in NECKS) fine({ ...base, neck: k }, k, {}); for (const k in PACKS) fine({ ...base, packKind: k, pack: '#553311' }, k, {}); for (const k of PRINTS) fine({ ...base, topKind: 'tee', print: k }, k, {}); fine({ ...base, fig: { ...base.fig, marks: MARKS } }, 'marks', {}); }
+  for (const k in CUTS) fine({ ...base, topKind: k, top2: '#ddccbb', under: '#eeeeee' }, 'cut ' + k); for (const k in LEGS) fine({ ...base, legKind: k, legCol: '#ffffff', topKind: 'tee' }, 'legs ' + k); for (const k in SHOES) fine({ ...base, shoeKind: k }, 'shoes ' + k); for (const k in GEAR) fine({ ...base, gear: [k] }, 'gear ' + k);
+  fine({ ...base, cape: '#aa2222', umbrella: '#ffcc00', glow: '#00ffff', worn: 1 }, 'cape and umbrella'); fine(base, 'dirt', { soil: { mud: 1, blood: 1, wet: 1, soot: 1, snow: 1, band: 1, seed: 3 } }); fine(base, 'arms', { carry: [{ base: 'rifle' }, { base: 'pistol' }, { base: 'sledge' }] as any });
+  const many = crowd(80, town, (i) => ({ seed: i })), mean = (f: number) => { detail.fine = f; return many.reduce((t, l) => t + count(draw(l)), 0) / 80; }, near = mean(1), far = mean(0); detail.fine = 1; ok(near < 62 && far < near, `parts for each person: ${near.toFixed(1)} near, ${far.toFixed(1)} in a crowd`); void figure;
+}
+function RECORD(): number[][][] { return [[[49,1787],[49,1787.3],[49,1795],[49,1755.6],[49,1748.8],[49,1465.9],[46,1676.3],[49,1782.6]],[[36,1230.6],[36,1230.9],[36,1237],[36,1211.5],[36,1205.3],[36,1016],[35,1221.5],[36,1228.7]],[[48,1823.5],[48,1823.9],[48,1835.1],[48,1784.1],[48,1785.6],[48,1481.3],[47,1788.3],[48,1821.8]]]; }
+console.log(bad ? `${bad} of ${n} checks failed` : `Looks: all ${n} checks passed`); process.exit(bad ? 1 : 0);

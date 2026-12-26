@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"es2022","module":"esnext","moduleResolution":"bundler","lib":["es2022","dom","dom.iterable"],"strict":true,"noImplicitAny":false,"noEmit":true,"skipLibCheck":true,"allowImportingTsExtensions":false},"include":["game/main.ts","modules/editor/main.ts","examples/*/main.ts","src/decl.d.ts"]}

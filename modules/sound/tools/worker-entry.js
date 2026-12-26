@@ -1,0 +1,3 @@
+import '../src/recipes/weapons.js'; import '../src/recipes/foes.js'; import '../src/recipes/powers.js'; import '../src/recipes/cards.js'; import '../src/recipes/world.js'; import '../src/recipes/react.js'; import '../src/recipes/menus.js'; import '../src/recipes/people.js'; import '../src/recipes/smash.js'; import '../src/recipes/wreck.js'; import '../src/recipes/steps.js'; import '../src/recipes/engines.js'; import '../src/recipes/nature.js'; import '../src/recipes/air.js'; import '../src/recipes/notes.js';
+import { render } from '../src/registry.js';
+onmessage = (e) => { const [n, id, v] = e.data; let c = null; try { c = render(id, v); } catch {} postMessage([n, c], c ? c.map((x) => x.buffer) : []); };

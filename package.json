@@ -1,0 +1,48 @@
+{
+  "name": "lamplight-engine",
+  "productName": "Lamplight Engine",
+  "version": "1.6.0",
+  "private": true,
+  "description": "A free engine for isometric open-world games with a retro look, made to be built on with AI agents. TypeScript and WebGL2, a whole game in one HTML file.",
+  "homepage": "https://devolvedteamone.github.io/lamplight-engine/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DevolvedTeamOne/lamplight-engine.git"
+  },
+  "keywords": [
+    "game-engine",
+    "isometric",
+    "webgl2",
+    "typescript",
+    "browser-game",
+    "open-world",
+    "retro",
+    "ai-agents"
+  ],
+  "license": "MIT",
+  "author": "DevolvedTeamOne",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "new-game": "tools/new-game.cjs"
+  },
+  "scripts": {
+    "dev": "node build.cjs --serve",
+    "build": "node build.cjs",
+    "check": "tsc -p .",
+    "editor": "node build.cjs modules/editor",
+    "test": "node tests/run.cjs",
+    "bench": "node tools/bench.cjs",
+    "light": "node tools/light.cjs",
+    "playtest": "node tools/playtest.cjs",
+    "new": "node tools/new-game.cjs",
+    "export": "node tools/export.cjs",
+    "update": "node tools/update.cjs",
+    "lang": "node tools/lang.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

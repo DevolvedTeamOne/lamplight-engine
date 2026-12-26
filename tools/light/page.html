@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Old light, new light</title>
+<meta name="claude:search" content="Before and after comparison of a retro game engine's lighting. Two live copies of the same scene side by side with a divider to drag, a time of day slider, seven scenes such as a neon street in the rain and a dark cellar, and measured frame times for both.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1b1020;--deep:#120a17;--ink:#f6e9ee;--soft:#c4a9b9;--line:#4a2f4e;--neon:#ff8fb8;--lamp:#ffd9a0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+#stage{position:relative;width:100%;height:min(72vh,56.25vw);min-height:300px;background:var(--deep);overflow:hidden;touch-action:none;outline:none}
+#stage:focus-visible{box-shadow:inset 0 0 0 3px var(--neon)}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#new{clip-path:inset(0 0 0 var(--cut))}
+#hit{position:absolute;inset:0;cursor:crosshair}
+#bar{position:absolute;top:0;bottom:0;left:var(--cut);width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}
+#bar::before{content:"";position:absolute;inset:0 20.5px;background:var(--ink)}
+#bar::after{content:"◂ ▸";position:absolute;left:0;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-content:center;font-size:15px;letter-spacing:0}
+.tag{position:absolute;top:12px;background:rgb(18 10 23/.82);padding:6px 12px;border-radius:4px;font-variant-numeric:tabular-nums;pointer-events:none}
+.tag b{font:600 20px/1.2 'Pixelify Sans',monospace;margin-inline-end:8px}#t-old{left:12px}#t-new{right:12px}#t-new b{color:var(--neon)}
+#busy{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--deep);font:500 24px/1.3 'Pixelify Sans',monospace;padding:24px}#busy[hidden]{display:none}
+main{max-width:1240px;margin:auto;padding:0 20px 56px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px}
+button,select{font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:#2a1830;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--neon);border-color:var(--neon);color:#2a0d1c;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.clock{display:flex;gap:14px;align-items:center;flex:1 1 380px}.clock output{font:600 26px/1 'Pixelify Sans',monospace;width:4.2ch;color:var(--lamp)}
+input[type=range]{flex:1;height:44px;accent-color:var(--lamp)}
+h1{font:600 clamp(32px,5vw,46px)/1.05 'Pixelify Sans',monospace;margin:26px 0 8px}h2{font:600 28px/1.1 'Pixelify Sans',monospace;margin:36px 0 6px}
+p{margin:0 0 12px;max-width:66ch;color:var(--soft)}p b{color:var(--ink)}
+#cost{display:grid;gap:14px;margin:18px 0}.s{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 18px;align-items:center}
+.b{display:grid;grid-template-columns:2.6em minmax(0,1fr) 5.4em;gap:10px;align-items:center;font-variant-numeric:tabular-nums}.b i{display:block;height:14px;background:#8d6f90;border-radius:2px}.b.n i{background:var(--neon)}.b span:last-child{text-align:end}
+#warn{background:#5a2a1a;color:#ffe6d4;padding:12px 16px;border-radius:4px;max-width:none}#warn[hidden]{display:none}
+@media(max-width:640px){.s{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div id="stage" tabindex="0" aria-label="The scene, old lighting on the left and new on the right. W A S D walks, the mouse aims."><iframe id="old" title="Old lighting" src="old.html"></iframe><iframe id="new" title="New lighting" src="new.html"></iframe><div id="hit"></div><div id="bar" role="slider" tabindex="0" aria-label="Divider between old and new" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div><div class="tag" id="t-old"><b>Old</b><span></span></div><div class="tag" id="t-new"><b>New</b><span></span></div><div id="busy" role="status">Starting two copies of the engine</div></div>
+<main>
+<div class="row" id="scenes" role="group" aria-label="Scene"></div>
+<div class="row"><label class="clock" for="hour"><span>Time</span><output id="at" for="hour"></output><input type="range" id="hour" min="0" max="24" step="0.05" value="12"></label><button id="run" aria-pressed="false">Run the day</button>
+<span role="group" aria-label="View" id="views"></span></div>
+<h1>Old light, new light</h1>
+<p>Both halves are the real engine playing the same moment. Drag the divider. Click the scene, then <b>W A S D</b> walks in both at once, the <b>mouse</b> aims and <b>F</b> switches the flashlight.</p>
+<p id="warn" hidden></p>
+<h2>What it costs</h2>
+<p id="how">Each scene is timed when you open it, old and new in turn, every frame finished before the next begins. Shorter is better. 16.7 ms is 60 frames a second, 6.9 ms is 144.</p>
+<div class="row"><button id="all">Time every scene properly</button><button id="copy">Copy the numbers</button><label>Effects <select id="fx"><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option><option value="4" selected>Full</option></select></label></div>
+<div id="cost"></div><p id="card"></p><p id="kept" hidden>The name of your graphics card, your browser and these times are saved with this page, so Claude can read them. Nothing else is.</p>
+</main>
+<script>
+{ /*NAMES*/
+const $ = (i) => document.getElementById(i), sides = ['old', 'new'], info = {}, wait = new Map(), KEY = 'light.times', keys = new Set(); let id = 0, scenes = [], now = null, hour = 12, view = 'split', busy = true, day = false, mouse = null, last = 0, times = {};
+const el = (t, text, up) => { const e = document.createElement(t); if (text) e.textContent = text; up?.append(e); return e; }, mid = (a) => { const s = [...a].sort((p, q) => p - q); return s.length ? s[s.length >> 1] : null; }, ms = (v) => (v === null || v === undefined ? '' : v.toFixed(v < 10 ? 2 : 1) + ' ms');
+const ask = (side, m) => new Promise((ok) => { const n = ++id; wait.set(n, ok); $(side).contentWindow.postMessage({ ...m, id: n }, '*'); }), both = (m) => Promise.all(sides.map((s) => ask(s, typeof m === 'function' ? m(s) : m)));
+addEventListener('message', (e) => { const m = e.data, s = sides.find((q) => $(q).contentWindow === e.source); if (!s || !m) return; if (m.ready) { info[s] = m; if (info.old && info.new) begin(); return; } if (m.error) say('The ' + s + ' side stopped: ' + m.error); wait.get(m.id)?.(m); wait.delete(m.id); });
+const say = (t) => { $('warn').hidden = !t; $('warn').textContent = t; }, cover = (t) => { $('busy').hidden = !t; if (t) $('busy').textContent = t; }, clock = () => { const h = hour % 24, m = Math.floor(h * 60 + 0.5); $('at').value = String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); $('hour').value = hour; };
+const drawn = (s) => view === 'split' || view === s;
+
+/** old, new, new, old: whatever warms up or slows down hits both */
+async function time(frames, most, all = false) {
+  const T = { old: { whole: [], cpu: [], card: [] }, new: { whole: [], cpu: [], card: [] } }; for (const s of ['old', 'new', 'new', 'old']) { const r = await ask(s, { do: 'measure', frames, most, hour }); if (r.error) return; for (const k of ['whole', 'cpu', 'card']) T[s][k].push(...r[k]); }
+  const k = now.id, was = times[k]; if (was && was.n > T.old.whole.length) return; times[k] = { n: T.old.whole.length, hour, fx: $('fx').value, size: $('stage').clientWidth + 'x' + $('stage').clientHeight + '@' + devicePixelRatio }; for (const s of sides) times[k][s] = { whole: mid(T[s].whole), cpu: mid(T[s].cpu), card: mid(T[s].card) }; if (!info.new.software) { times[k].passes = await ask('new', { do: 'passes', hour }); if (all) times[k].levels = (await ask('new', { do: 'levels', frames: 60, most: 500, hour })).levels; } keep(); try { localStorage.setItem(KEY, JSON.stringify({ v: NAMES, card: info.new.gpu, times })); } catch { /* private window */ } costs();
+}
+/** kept with the page, so that whoever works on the lighting can read what a real card says */
+let db = null; try { window.claude?.use('db').then((d) => { db = d; keep(); }); } catch { /* opened as a file */ }
+async function keep() { if (!db || !info.new || !Object.keys(times).length) return; try { await db.doc('times/' + (NAMES.new + '-' + (info.new.gpu || 'unknown')).replace(/[^A-Za-z0-9]+/g, '-').slice(0, 80)).set({ versions: NAMES, card: info.new.gpu || '', browser: navigator.userAgent, when: new Date().toISOString(), times: JSON.stringify(times) }); $('kept').hidden = false; } catch { /* only the owner may */ } }
+function costs() {
+  const box = $('cost'); box.textContent = ''; const most = Math.max(1, ...Object.values(times).flatMap((t) => sides.map((s) => t[s].whole))); for (const c of scenes) { const t = times[c.id], r = el('div', '', box); r.className = 's'; const n = el('div', '', r); el('b', c.name, n); const bars = el('div', '', r); if (!t) { el('span', 'not timed yet', bars).style.color = 'var(--soft)'; continue; } const d = Math.round((t.new.whole / t.old.whole - 1) * 100); el('div', d ? Math.abs(d) + '% ' + (d < 0 ? 'faster' : 'slower') : 'the same', n).style.color = 'var(--soft)'; for (const s of sides) { const b = el('div', '', bars); b.className = 'b ' + s[0]; el('span', s === 'old' ? 'Old' : 'New', b); const w = el('div', '', b); el('i', '', w).style.width = Math.max(1, t[s].whole / most * 100) + '%'; el('span', ms(t[s].whole), b); } }
+}
+async function show(c, h) {
+  if (busy && now) return; busy = true; now = c; hour = h ?? c.hour; clock(); for (const b of $('scenes').children) b.setAttribute('aria-pressed', b.dataset.id === c.id); cover(c.name); await new Promise((f) => setTimeout(f, 60)); mouse = null;
+  await both({ do: 'open', scene: c.id, hour, fx: +$('fx').value }); if (!info.new.software || !times[c.id]) await time(info.new.software ? 3 : 60, info.new.software ? 700 : 500); cover(''); busy = false;
+}
+async function loop() {
+  const f = await new Promise(requestAnimationFrame); const dt = Math.min(0.05, (f - last) / 1000 || 1 / 60); last = f; if (!busy && !document.hidden) { if (day) { hour = (hour + dt * 0.8) % 24; clock(); } const list = [...keys], r = await both((s) => ({ do: 'tick', dt, hour, draw: drawn(s), keys: list, mouse })); for (const [i, s] of sides.entries()) $('t-' + s).lastElementChild.textContent = drawn(s) && r[i].card ? 'card ' + ms(r[i].card) : ''; } loop();
+}
+async function begin() {
+  if (info.old.error || info.new.error) return cover('The engine could not start here: ' + String(info.old.error || info.new.error).slice(0, 160)); scenes = info.old.scenes; try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && JSON.stringify(o.v) === JSON.stringify(NAMES) && o.card === info.new.gpu) times = o.times; } catch { /* nothing kept */ }
+  if (info.new.software) { say('This browser is not using a graphics card, so everything is slow and the times say little. Turn on hardware acceleration in its settings to see the real ones.'); $('fx').value = 4; }
+  $('card').textContent = `Graphics card: ${info.new.gpu || 'unknown'}. Old is version ${NAMES.old}, new is ${NAMES.new}.`; for (const c of scenes) { const b = el('button', c.name, $('scenes')); b.dataset.id = c.id; b.onclick = () => show(c); } costs(); busy = false; now = null; const want = scenes.find((c) => c.id === location.hash.slice(1)); await show(want || scenes[0]); loop();
+}
+const VIEWS = { split: 'Split', old: 'Old', new: 'New' }; for (const v in VIEWS) { const b = el('button', VIEWS[v], $('views')); b.id = 'v-' + v; b.setAttribute('aria-pressed', v === view); b.style.marginInlineEnd = '8px'; b.onclick = () => { view = v; for (const q in VIEWS) $('v-' + q).setAttribute('aria-pressed', q === v); $('bar').hidden = v !== 'split'; $('stage').style.setProperty('--cut', v === 'split' ? cut + '%' : v === 'old' ? '100%' : '0%'); $('t-old').hidden = v === 'new'; $('t-new').hidden = v === 'old'; }; }
+let cut = 50; const slide = (v) => { cut = Math.max(0, Math.min(100, v)); $('stage').style.setProperty('--cut', cut + '%'); $('bar').setAttribute('aria-valuenow', Math.round(cut)); }; slide(50);
+$('bar').onpointerdown = (e) => { $('bar').setPointerCapture(e.pointerId); $('bar').onpointermove = (m) => { const r = $('stage').getBoundingClientRect(); slide((m.clientX - r.left) / r.width * 100); }; }; $('bar').onpointerup = () => { $('bar').onpointermove = null; }; $('bar').onkeydown = (e) => { if (e.key === 'ArrowLeft') slide(cut - 2); if (e.key === 'ArrowRight') slide(cut + 2); };
+$('hit').onpointermove = (e) => { const r = $('stage').getBoundingClientRect(); mouse = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }; $('hit').onpointerdown = () => $('stage').focus();
+const PLAY = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'ShiftLeft', 'ControlLeft']; $('stage').onkeydown = (e) => { if (PLAY.includes(e.code) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); e.preventDefault(); } }; addEventListener('keyup', (e) => keys.delete(e.code)); $('stage').onblur = () => keys.clear();
+$('hour').oninput = () => { hour = +$('hour').value; clock(); }; $('run').onclick = () => { day = !day; $('run').setAttribute('aria-pressed', day); }; $('fx').onchange = () => { times = {}; costs(); if (now) show(now, hour); };
+$('all').onclick = async () => { if (busy) return; const back = now, h = hour; for (const [i, c] of scenes.entries()) { busy = true; now = c; hour = c.hour; clock(); cover(`${i + 1} of ${scenes.length}: ${c.name}`); await new Promise((f) => setTimeout(f, 60)); await both({ do: 'open', scene: c.id, hour, fx: +$('fx').value }); delete times[c.id]; await time(info.new.software ? 5 : 240, info.new.software ? 2500 : 1500, true); } busy = false; await show(back, h); };
+$('copy').onclick = async () => { const L = ['Lighting, old ' + NAMES.old + ', new ' + NAMES.new, 'Card: ' + info.new.gpu, 'Browser: ' + navigator.userAgent, 'scene | frames | hour | effects | size | whole old | whole new | processor old | processor new | card old | card new']; for (const k in times) { const t = times[k]; L.push([k, t.n, t.hour, t.fx, t.size, ...['whole', 'cpu', 'card'].flatMap((q) => sides.map((s) => t[s][q]?.toFixed(2) ?? '-'))].join(' | ')); } try { await navigator.clipboard.writeText(L.join('\n')); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copying was refused'; } setTimeout(() => { $('copy').textContent = 'Copy the numbers'; }, 1500); };
+}
+</script></body></html>

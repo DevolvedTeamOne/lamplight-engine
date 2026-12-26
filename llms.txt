@@ -1,0 +1,77 @@
+# Lamplight Engine
+
+> A free (MIT) engine for isometric open-world games with a retro look. TypeScript and WebGL2, runs in the browser, builds a whole game into one HTML file, needs no image or audio files. Made to be built on by AI agents: read a part's guide instead of writing it again.
+
+Start a game: `npm run new -- ../my-game --name "Moon Bus"` (Node 22 or newer). Content is data in `game/`, the engine is in `src/` and `modules/`. Tested by automatic tests and bots in Chromium. Not measured yet: speed on a real graphics card, how it sounds, a physical controller. No network play, no touch controls.
+
+## Read first
+
+- [AGENTS.md](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/AGENTS.md): rules for an AI that works on the engine
+- [README](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/README.md): start, every part, the rules of the world
+- [The contract](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/api.ts): the types between engine and modules
+- [Working with an AI](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/docs/with-ai.md): for the person who asks
+- [Samples](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/examples/README.md): small finished games to copy from
+- [Play the demo](https://devolvedteamone.github.io/lamplight-engine/play/)
+
+## Parts
+
+- [Picture](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/gfx.ts): Deferred lighting, coloured lamps, reflections in wet ground, outlines, roofs that open around the player
+- [Light and shadow](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/light/README.md): Shadows of sun, moon and lamps that soften with distance, lamps that see the world in 3D, light that bounces and takes on colour, relief read out of the pictures, sunlight through windows, wide glow.
+- [Trees and plants](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/flora/README.md): Twelve kinds of trees with their own outline, bark and leaves, bushes, crops, and a floor of grass, flowers, ferns, moss and fallen leaves that grows by itself.
+- [Worn and wet surfaces](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/patina/README.md): Walls, roofs and floors that age and get wet.
+- [Light of the world](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/sky.ts): A sun and a moon that move, colours for every hour, clouds, rain, fog and storm.
+- [World](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/world.ts): Streams a map of any size in cells of 64 m.
+- [Breaking](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/wreck.ts): If a game wants it, windows, doors, fences and walls break by what they are made of, on every floor.
+- [Art](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/drawn.ts): Every surface, door, window, sign, person, animal and weapon is drawn in code.
+- [Play](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/game.ts): Walking, sprinting, crouching, dodging, climbing, melee and guns, grabbing, hiding bodies, statuses, looting, crafting, levels, simple foes, crowds, animals, people
+- [Feel](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/feel.ts): Weight in walking and stopping, feet that stay put, leaning, flinching, falls that follow the blow, recoil, muzzle flash, the push of the camera, presses kept until their turn.
+- [Armed people](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/humans.ts): Guards that patrol, see, hear steps by the ground they fall on, notice, search, take cover, call for help, run and give up.
+- [Input](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/input.ts): Controller and keyboard with mouse at the same time.
+- [Interface](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/ui.ts): Pixel fonts, panels, card frames, game screen, map, bag, workbench, settings, title.
+- [Menu looks](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/style.ts): The finished menus and display in six looks.
+- [Blocks for screens](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/blocks.ts): Boards, rows, tabs, slots, bars, tips, a yes or no question, buttons that can be clicked, and `Spots`.
+- [Settings and comfort](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/options.ts): Large text, help for three kinds of colour blindness, highlighting, aim and sprint by one press, sticks and dead zone, flashes, shake, game speed, mono sound, subtitles, menus read aloud.
+- [Languages](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/lang.ts): English, German, Spanish, French, Brazilian Portuguese, Russian, Japanese and simplified Chinese, with the letters the pixel fonts lack.
+- [Towns](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/towns/README.md): Whole maps from a few lines.
+- [Whole countries](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/worldgen/README.md): A number and a few sliders become a map of any size up to 8 km.
+- [Interiors](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/interiors/README.md): Plans whole buildings: flats, houses, offices, shops, with rooms, furniture, stairs, cellars and roofs, on any plot.
+- [Map editor](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/editor/README.md): Click, drag and paint a town, or start from a whole country, upstairs rooms and cellars included, play it at once, save it as a file or as a page that plays by itself.
+- [Building](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/building/README.md): Players build a base while playing.
+- [Traffic](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/traffic/README.md): Cars on the streets that keep to lanes and lights, stop for people, steer around what is parked in the way, and can be hit or taken.
+- [Start and saving](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/boot.ts): Title, new game, saving to the browser and to a file, a spare save for when one is damaged, up to six earlier games kept, one tab at a time, a pause when nobody is looking, the frame loop
+- [Atmosphere](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/atmosphere/README.md): Weather that travels over the map and announces itself, seasons, own climates, a forecast.
+- [Vehicles](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/vehicles/README.md): Ten to drive, with damage, fuel, parts and upgrade cards.
+- [How water looks](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/water/README.md): A bed you can see, waves you can see into, light that dances on the bottom, surf, foam round posts and hulls, mirrors that break up, rain rings, ice, wet banks.
+- [Loose things](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/loose/README.md): Crates, barrels, chairs, bottles and more to shove, carry, throw, stack and smash.
+- [Water](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/water/README.md): A swell that grows with the wind and away from the bank, on every river and lake.
+- [Nature](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/nature/README.md): Trees to fell that crush what they hit, grass that stays trodden, seasons from blossom to bare branches, grass fires that grow back green, crops to sow, fruit to pick, butterflies, fireflies, fish and birds that take off
+- [Ground](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/ground/README.md): Ground that remembers: boots, paws and tires press lit dents into grass, sand, mud and snow, bare paths and ruts that fill with rain, drops from the wounded, tracks that age, are saved, and that guards and wolves follow
+- [Skills](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/skills/README.md): Skill web, sockets, skill cards
+- [Story](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/story/README.md): Conversations with choices, jobs with several ends, later consequences, calls, a journal
+- [Cutscenes](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/cutscenes/README.md): Scenes written as plain text.
+- [Tutorials](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/tutorials/README.md): Lessons that come up when they fit and notice when the player has done the thing.
+- [Achievements](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/achievements/README.md): Counted from events of the game, with a card, a list, progress and secrets.
+- [Items](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/items/README.md): Clothes and weapons as cards with rarities, extras, powers that change how they play, sets and one-of-a-kind finds.
+- [People and clothes](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/looks/README.md): People with bodies, ages, faces, hair and layered clothes of their own, from a wardrobe written as data.
+- [Motion](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/motion/README.md): People who move like people.
+- [Factions](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/factions/README.md): Groups that hold places, grow, feud and raid each other hour by hour.
+- [Squads](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/squads/README.md): Armed people fight as a team.
+- [Law](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/law/README.md): Police, a sheriff or a town guard.
+- [Reactions](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/reactions/README.md): Spilled fuel, oil, water, acid, ice and gas that run, burn along the trail, freeze, evaporate and explode.
+- [Powers workshop](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/powers/README.md): Skills, spells and afflictions written as data.
+- [Fights in turns](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/tactics/README.md): What a game in turns on square tiles needs around its own rules.
+- [Hacking](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/hacking/README.md): Networks to break into, then their cameras, lights, doors, speakers, alarms and terminals work for the player from a distance, for charge and at the risk of being traced.
+- [Companions](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/companions/README.md): Named people who see what the player does, gossip, form opinions with reasons, take gifts, travel along, fight, live at home and die for good
+- [Creatures](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/creatures/README.md): Animals and hordes that seem to think.
+- [Animals](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/animals/README.md): A coat, an age and markings for every animal, the same ones each time you come back.
+- [Routines](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/routines/README.md): Residents with homes, jobs, friends and days that differ.
+- [Sound](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/sound/README.md): Over 400 sounds made in code.
+- [Music](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/music/README.md): A band made in code that follows the game on the beat.
+- [Captions](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/captions/README.md): Sounds as text with an arrow to where they came from, for players who hear little or play without sound
+- [Director](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/director/README.md): Watches how the player is doing and shapes what happens next.
+- [Developer tools](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/modules/devtools/README.md): F9 in a running game: look at anything and change its values, add foes, people, vehicles and weapons, jump around, stop or slow down time, see walls, spots and lamps, read every event, see what the director thinks.
+- [Playtest bots](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/tools/playtest/README.md): `npm run playtest`: bots play a built game and report crashes, traps, slow places, broken texts and content that leads nowhere
+- [Benchmark](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/tools/bench.cjs): `npm run bench`: crowds, lamps, a storm of fires, a fast car, long play and old saves, measured.
+- [Light comparison](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/tools/light.cjs): `npm run light`: the lighting of two versions side by side on seven hard scenes, with a line to drag, a clock, and what each costs on the graphics card of the computer that opens the page
+- [Samples](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/examples/README.md): Small games that show how the parts fit together.
+- [Tests](https://github.com/DevolvedTeamOne/lamplight-engine/tree/main/tests): `npm test`: types, content checks, the rules of each module, then the running game with keys pressed

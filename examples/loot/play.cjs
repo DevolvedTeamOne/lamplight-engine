@@ -1,0 +1,17 @@
+// The loot room: every chest opens and fills up again, the workbench works, and the bell brings foes. Runs with `npm test -- loot`.
+process.env.PAGE = 'dist/loot.html';
+const { play } = require('../../tests/play.cjs');
+play(async ({ ev, ok, shot }) => {
+  await ev(() => { api.newGame(); step(40); window.G = goods.goods; window.tap = (k) => { inp.pad = false; inp.taps.add(k); step(4); }; window.go = (at, dy = 1.3) => { g.player.x = at.x; g.player.y = at.y + dy; step(6); }; });
+  ok(await ev(() => G.C.chests.length === 5 && Object.keys(G.S.worn).length === 3 && g.has('scrap') === 400), 'everybody starts dressed, with scrap to spend');
+  for (const id of await ev(() => G.C.chests.map((c) => c.id))) ok(await ev((id) => { ui.closeAll(); G.S.bag.length = 0; const c = G.C.chests.find((q) => q.id === id), n = []; for (let i = 0; i < 2; i++) { go(c); tap('KeyE'); step(30); n.push(G.S.bag.length + G.S.ground.length); ui.closeAll(); G.S.bag.length = 0; G.S.ground.length = 0; step(4); } return n[0] > 0 && n[1] > 0; }, id), `the chest "${id}" gives something, twice`);
+  await ev(() => { go(G.C.chests[2]); tap('KeyE'); step(40); }); ok(await ev(() => ui.screen?.id === 'reveal'), 'finds are turned over'); await shot('loot-room');
+  ok(await ev(() => { ui.closeAll(); go(BELL, 1.2); tap('KeyE'); step(10); return g.foes.length === 6; }), 'the bell brings six'); ok(await ev(() => { for (const d of [...g.foes]) g.hurt(d, 9999, { kind: 'melee', from: g.player }); step(30); return g.foes.every((d) => d.dead); }), 'and they can be beaten');
+  // finds that are not owned yet: the best turns last and slowly, all can be taken at once, and the rest is left only on purpose
+  await ev(() => { ui.closeAll(); window.took = []; window.left = -1; window.lay = (o) => { ui.open(reveal(g, 'Spoils', ['bronze', 'silver', 'gold'].map((r, i) => ({ card: () => ({ key: 'x' + r, name: 'Find ' + i, rarity: r, icon: 'star', lines: [{ text: '+1' }] }), now: () => ({ key: 'now', name: 'Old', rarity: 'steel', icon: 'star', lines: [] }), diff: () => [{ text: 'Better', good: true }], ok: 'Take it', go: () => { took.push(r); return true; } })), false, o)); step(60); }; window.spoils = { hold: 1, line: 'Yours to choose', now: 'In use', all: { ok: 'Take all', go: () => took.push('all') }, leave: { back: 'Leave the rest', sure: (n) => `Leave ${n}?`, go: (l) => { left = l.length; } } }; lay(spoils); });
+  await ev(() => { tap('KeyX'); step(70); }); ok(await ev(() => { const C = ui.screen.cards; return C[0].t >= 0 && C[1].t >= 0 && C[2].t < 0; }), 'the best find waits a moment'); await ev(() => step(60)); ok(await ev(() => ui.screen.cards[2].t >= 0), 'and then turns'); await shot('loot-spoils');
+  ok(await ev(() => { tap('Enter'); step(10); tap('Escape'); const asked = ui.screen?.id === 'reveal' && left < 0; tap('Escape'); return took.length === 1 && asked && left === 2 && !ui.screen; }), 'one is taken, and the rest left after a second press');
+  ok(await ev(() => { took.length = 0; lay(spoils); tap('Escape'); step(40); const open = ui.screen.cards.every((c) => c.t >= 0); tap('KeyX'); step(40); return open && took[0] === 'all' && !ui.screen; }), 'turning can be skipped, and all taken at once');
+  ok(await ev(() => { lay(); tap('Escape'); return !ui.screen; }), 'without options one press closes it, as before');
+  ok(await ev(() => { g.save(); step(2); return api.load() !== false; }), 'it saves and loads');
+});

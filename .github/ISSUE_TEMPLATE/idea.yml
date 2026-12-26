@@ -1,0 +1,15 @@
+name: An idea
+description: Something the engine should be able to do
+labels: [idea]
+body:
+  - type: textarea
+    id: game
+    attributes: { label: What are you trying to make, description: The game or the scene. It says more than the feature. }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: What would help }
+    validations: { required: true }
+  - type: checkboxes
+    id: looked
+    attributes: { label: Before you send it, options: [{ label: 'I looked in the table "What is in the box" in the README', required: true }] }
