@@ -35,7 +35,7 @@ export class Parts {
   // state applied to every part added next
   indoor = 0; dissolve = 0; flash = 0; shadow = 1; tint: number[] | null = null; tintK = 0; layer = 1; em = 0; /** added to every height, for drawing another level; reset() leaves it alone */ lift = 0;
   clear() { this.lift = 0; this.n[0] = this.n[1] = this.n[2] = this.n[3] = 0; this.reset(); }
-  reset() { this.indoor = 0; this.dissolve = 0; this.flash = 0; this.shadow = 1; this.tint = null; this.tintK = 0; this.layer = 1; this.em = 0; }
+  /** flash = 2 together with shadow = 0: no outline either, for smoke and dust */ reset() { this.indoor = 0; this.dissolve = 0; this.flash = 0; this.shadow = 1; this.tint = null; this.tintK = 0; this.layer = 1; this.em = 0; }
   private grow(k: number) { const o = this.buf[k], b = new Float32Array(o.length * 2); b.set(o); return this.buf[k] = b; }
   add(k: number, m: Frame, c: C, em = this.em, layer = this.layer) {
     let b = this.buf[k]; const i = this.n[k]++ * STRIDE; if (i + STRIDE > b.length) b = this.grow(k);

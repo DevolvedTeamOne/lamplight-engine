@@ -181,7 +181,7 @@ Changing the engine itself is fine too. It is source, not a library.
 ## Rules of the world
 
 - One unit is one metre and one tile. x runs to the lower right, y to the lower left, z up. The camera never turns: it sees the +x and +y sides of things.
-- The picture is about 640 x 360 and scaled up by whole pixels. Draw interface at that size.
+- The picture is about 640 x 360 and scaled up by whole pixels. Draw interface at that size. A game with painted portraits or cards can say `fine: 3` in its setup: places, words and lines stay as they are, but a painting drawn smaller than it is keeps up to three dots for each pixel (`c.imageSmoothingEnabled = true; c.drawImage(painting, x, y, w, h)`).
 - `src/api.ts` is the contract between engine and modules: map, actors, world, effects, input, `Game` and `Module`. Read it first. It is short and says more than this file.
 
 ## Modules

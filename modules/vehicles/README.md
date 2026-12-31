@@ -20,7 +20,7 @@ Default export of `index.ts` is the `Module`. Ten vehicles, five tracks, 34 part
 2. While `player.vehicle` is set, skip the player's walking, attacks and drawing. The module moves the player and draws riders on open vehicles.
 3. While `player.vehicle.closed` is true, send damage to `player.vehicle.hurt(n)` instead of the player.
 4. Skip AI and drawing for a person whose `riding` is set.
-5. Read `flags.camHint = { ax, ay, zoom }`. Zoom goes down to 0.64 at top speed. It is deleted on getting out. A module of your own, for a ship or a plane, can give `ht` in place of `zoom`: whole pixels for each metre, from 8 (far away) to 44. A person on foot sees 22. With 8, keep `ax` and `ay` within about 12 m, since the ground is only laid out 56 m around the player.
+5. Read `flags.camHint = { ax, ay, zoom }`. Zoom goes down to 0.64 at top speed. It is deleted on getting out. A module of your own, for a ship or a plane, can give `ht` in place of `zoom`: whole pixels for each metre, from 6 (far away) to 44. A person on foot sees 22. The ground is then laid out around the middle of the picture. Keep `ax` and `ay` within about 40 m. `z` lifts the camera by so many metres, and `fast: true` goes to `ht` at once, one step after the other, instead of after half a second. Set `fly: true` on `player.vehicle` while it is in the air, with its height in `player.z`, and `vx`, `vy` if it does not go where it points: then roofs stay closed, walls hide nothing, nobody is run over and nothing leaves tracks.
 6. Leave crash damage to the player at full strength. `hurtPlayer(n, null, "crash")` is already scaled for being inside a closed vehicle.
 
 ## What it uses beyond src/api.ts

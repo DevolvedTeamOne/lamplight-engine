@@ -19,7 +19,7 @@ const page = exports.page = (code, head = '') => {
   return text('shell.html').replace(/<!--NAME-->/g, () => html(title ? [...title[1].matchAll(/'([^']*)'|"([^"]*)"/g)].map((m) => m[1] ?? m[2]).join(' ') : productName || name)).replace('<!--HEAD-->', () => icon + head).replace('<!--LICENSES-->', () => '<!--\n' + exports.licenses().replace(/--+/g, '==') + '-->')
     .replace('<!--PACKS-->', () => packs.map((f) => `<script>${close(fs.readFileSync(path.join(PACKS, f), 'utf8'))}</script>`).join('\n')).replace('/*GAME*/', () => close(code));
 };
-const options = exports.options = { entryPoints: [FROM ? path.resolve(FROM, 'main.ts') : at('game/main.ts')], bundle: true, write: false, format: 'iife', target: 'es2022', loader: { '.woff2': 'dataurl', '.png': 'dataurl' }, charset: 'utf8', logLevel: 'error', legalComments: 'none', define: { DEV: 'true' }, absWorkingDir: __dirname };
+const options = exports.options = { entryPoints: [FROM ? path.resolve(FROM, 'main.ts') : at('game/main.ts')], bundle: true, write: false, format: 'iife', target: 'es2022', loader: { '.woff2': 'dataurl', '.png': 'dataurl', '.webp': 'dataurl' }, charset: 'utf8', logLevel: 'error', legalComments: 'none', define: { DEV: 'true' }, absWorkingDir: __dirname };
 /** lets the files of an example stand in for those of game/. Such a file can still import the one it replaces, and add to it */
 const stand = FROM && { name: 'stand', setup(b) {
   const dir = path.resolve(FOR || FROM), game = at('game');

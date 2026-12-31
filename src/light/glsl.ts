@@ -26,17 +26,17 @@ vec2 vogel(int i,int n){return TURN*AROUND[i]*(FAR[i]*inversesqrt(float(n)));}
 `;
 /** Sky, bounce from the ground, and the sun or moon with an edge that widens the further away the thing is that throws the shadow. */
 export const AMB2_FS = (n: number) => GB + OCT + TAPS + `uniform sampler2DShadow uSun;uniform sampler2D uSunZ;uniform mat4 uSM;uniform float uRr,uSunR;uniform vec3 uSunD,uSunC,uAmb,uInAmb,uUp,uDown;out vec4 o;
-void main(){ivec2 i=ivec2(gl_FragCoord.xy);float z=texelFetch(gz,i,0).r;if(z>=1.){o=vec4(0);return;}vec4 N=texelFetch(g1,i,0),e=texelFetch(g2,i,0);vec3 n=normalize(N.xyz*2.-1.),f=octD(vec2(N.a,e.a)),P=unproj(gl_FragCoord.xy,z);
+void main(){float Dr=1./length(vec3(uSM[0].z,uSM[1].z,uSM[2].z));ivec2 i=ivec2(gl_FragCoord.xy);float z=texelFetch(gz,i,0).r;if(z>=1.){o=vec4(0);return;}vec4 N=texelFetch(g1,i,0),e=texelFetch(g2,i,0);vec3 n=normalize(N.xyz*2.-1.),f=octD(vec2(N.a,e.a)),P=unproj(gl_FragCoord.xy,z);
  vec3 sky=uAmb*(.62+.12*n.x)+uUp*(.38*n.z)+uDown*(.5-.5*n.z),amb=mix(sky,uInAmb*(.75+.25*n.z),e.g);if(e.b>.75)amb*=1.34;float s=0.,nl=dot(n,uSunD),fl=max(dot(f,uSunD),.12),lf=step(.55,e.b)*step(e.b,.7);
  if((nl>0.||lf>.5)&&uSunC.r+uSunC.g+uSunC.b>.01){vec4 q=uSM*vec4(P+f*.045,1);q.xyz=q.xyz*.5+.5;
-  if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)s=1.;else{vec3 U=vec3(uSM[0][0],uSM[1][0],uSM[2][0])*uRr,V=vec3(uSM[0][1],uSM[1][1],uSM[2][1])*uRr;vec2 pl=clamp(vec2(dot(f,U),dot(f,V))/fl,-3.,3.)*uRr/60.*(1.-lf);
+  if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)s=1.;else{vec3 U=vec3(uSM[0][0],uSM[1][0],uSM[2][0])*uRr,V=vec3(uSM[0][1],uSM[1][1],uSM[2][1])*uRr;vec2 pl=clamp(vec2(dot(f,U),dot(f,V))/fl,-3.,3.)*uRr/Dr*(1.-lf);
    float R=.28*uSunR/(2.*uRr),b=0.,c=0.;turn(bay(gl_FragCoord.xy+uCamS));for(int k=0;k<8;k++){vec2 d=vogel(k,8)*R;float h=texture(uSunZ,q.xy+d).r,r=q.z+dot(pl,d)-.0005;if(h<r){b+=h;c++;}}
-   if(c<.5)s=1.;else if(c<7.5){float w=clamp((q.z-b/c)*120.*.0042*uSunR,.012,.05+.045*uSunR)*clamp(uSunD.z*1.7,.3,1.)/(2.*uRr);for(int k=0;k<${n};k++){vec2 d=vogel(k,${n})*w;s+=texture(uSun,vec3(q.xy+d,q.z+dot(pl,d)-.0005));}s/=${n}.;}}}
+   if(c<.5)s=1.;else if(c<7.5){float w=clamp((q.z-b/c)*2.*Dr*.0042*uSunR,.012,.05+.045*uSunR)*clamp(uSunD.z*1.7,.3,1.)/(2.*uRr);for(int k=0;k<${n};k++){vec2 d=vogel(k,${n})*w;s+=texture(uSun,vec3(q.xy+d,q.z+dot(pl,d)-.0005));}s/=${n}.;}}}
  vec3 h=normalize(uSunD+vec3(.6124,.6124,.5));float sp=pow(max(dot(n,h),0.),24.)*(.05+e.r*1.4)*s*step(0.,nl)*dot(uSunC,vec3(.3,.5,.2))*(1.-lf);
  // leaves: the light wraps around them, and some of it comes through from behind, warmer than it went in
  vec3 su=uSunC*(lf>.5?vec3(max(nl*.72+.28,0.))+vec3(.42,.46,.14)*max(-nl+.15,0.):vec3(max(nl,0.)));o=vec4(amb+su*s,sp);}`;
 export const LIGHT2_VS = `layout(location=0)in vec4 lA;layout(location=1)in vec4 lB;layout(location=2)in vec4 lC;layout(location=3)in vec3 lD;layout(location=4)in vec4 lE;layout(location=5)in vec4 lG;flat out vec4 A,B,D,E;flat out vec3 F,G;
-void main(){A=lA;B=lB;D=lC;F=lD;E=lE;G=lG.xyz;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec4 c=proj(vec3(lA.xy,lD.x));vec2 e=vec2(lA.w*uPpm*1.02,lA.w*uPpm*.52);vec2 s=q*e;if(q.y>0.)s.y+=4.5*K*uPpm;gl_Position=vec4(c.xy+s/(uRes*.5),0,1);}`;
+void main(){A=lA;B=lB;D=lC;F=lD;E=lE;G=lG.xyz;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec4 c=proj(vec3(lA.xy,lD.x));vec2 e=vec2(lA.w*uPpm*1.02,lA.w*uPpm*.52);vec2 s=q*e;if(q.y>0.)s.y+=max(4.5,lA.z-lD.x)*K*uPpm;gl_Position=vec4(c.xy+s/(uRes*.5),0,1);}`;
 /** One lamp. E is its size, its place among the shadow tiles (-1 for none), the near and the far end of those tiles. G is where the lamp stood when they were drawn: a flame dances a little around it. */
 export const LIGHT2_FS = (POL: number, cube: boolean, n: number) => GB + OCT + TAPS + `uniform sampler2D uPol;${cube ? 'uniform sampler2DShadow uCube;uniform sampler2D uCubeZ;uniform vec2 uTiles;' : 'uniform sampler2D uSh0,uSh1,uSh2,uSh3;'}flat in vec4 A,B,D,E;flat in vec3 F,G;out vec4 o;
 float ra(float a){return texelFetch(uPol,ivec2(int((a/6.2831853+1.)*${POL}.)%${POL},int(D.x+.5)),0).r;}

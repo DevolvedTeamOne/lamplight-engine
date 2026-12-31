@@ -12,8 +12,8 @@ export class Embers {
   }
   /** rain puts them out three times as fast, and water that stands over them within seconds */
   update(dt: number, rain: number, under?: (b: Bed) => boolean) { let n = 0; for (const b of this.list) { b.t -= dt * (under?.(b) ? 25 : b.ind ? 1 : 1 + 2 * clamp(rain * 1.5)); if (b.t > 0) this.list[n++] = b; } this.list.length = n; }
-  /** the smoke of the beds near the player: n slow, large puffs at a time, thinner as the bed cools */
-  smoke(dt: number, lv: number, x: number, y: number, n: number, go: (b: Bed, k: number) => void) { for (const b of this.list) { if (b.lv !== lv || Math.abs(b.x - x) + Math.abs(b.y - y) > 60) continue; if ((b.next = (b.next ?? 0) - dt) > 0) continue; const k = b.t / b.T; b.next = R.r(.8, 1.2) * LIFE / (n * (.45 + .55 * k)); go(b, k); } }
+  /** the smoke of the beds at most `far` metres along the streets from x, y: n slow, large puffs at a time, thinner as the bed cools */
+  smoke(dt: number, lv: number, x: number, y: number, far: number, n: number, go: (b: Bed, k: number) => void) { for (const b of this.list) { if (b.lv !== lv || Math.abs(b.x - x) + Math.abs(b.y - y) > far) continue; if ((b.next = (b.next ?? 0) - dt) > 0) continue; const k = b.t / b.T; b.next = R.r(.8, 1.2) * LIFE / (n * (.45 + .55 * k)); go(b, k); } }
   save(): Kept[] { return this.list.slice(-MOST).map((b) => [Math.round(b.x * 10) / 10, Math.round(b.y * 10) / 10, b.lv, Math.round(b.r * 10) / 10, b.fuel, Math.round(b.t)]); }
   load(s: any) { this.list = []; if (Array.isArray(s)) for (const q of s.slice(-MOST)) { if (!Array.isArray(q) || ![0, 1, 2, 3, 5].every((i) => Number.isFinite(q[i]))) continue; const t = clamp(q[5], 0, 120); if (t > 1) this.list.push({ x: q[0], y: q[1], lv: q[2], r: clamp(q[3], .3, 8), fuel: typeof q[4] === 'string' ? q[4] : 'plain', t, T: Math.max(t, 45) }); } }
   /** the coals: small squares on the ground, each with its own moment to go black */

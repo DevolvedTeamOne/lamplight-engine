@@ -15,6 +15,7 @@ export interface Setup {
   /** runs once for every game object, new or loaded, before anything else */ prepare?(g: Game): void;
   /** saves are kept under this name instead of SAVE_KEY from theme.ts, for a second game or an example built from the same theme. false keeps nothing */ saveKey?: string | false;
   /** Changes a save from an older version of this game, for example after the map grew. Return null if it cannot be used. Set `map` to the size it fits now. */ convert?(d: any): any;
+  /** up to how many dots the interface has for each of its pixels, 1 when left out. With 3, a painting drawn at a third of its size shows all of itself: c.imageSmoothingEnabled = true; c.drawImage(painting, x, y, w, h) */ fine?: number;
   /** where the title screen looks, and the weather there */ backdrop?: { x: number; y: number; hour: number; rain?: number; fog?: number };
   /** the new screens in a look of your choice, from src/front: menus([neon]). Left out, a game keeps the screens and colours it had */ menus?: { load(): Promise<unknown>; wire(ui: Ui, g: Game, api: any): void };
   /** stops all sound while nobody can see the page, and lets it go on after that */ hush?(on: boolean): void;
@@ -90,7 +91,7 @@ async function start(setup: Setup) {
   NAME = setup.saveKey === false ? SAVE_KEY + '.none' : setup.saveKey || SAVE_KEY; /* a name of its own, or its New game would throw away the save of the real one */ KEY = NAME + '.save'; SPARE = NAME + '.spare'; OLD = NAME + '.old'; BAD = NAME + '.bad'; SET = NAME + '.settings'; TAB = NAME + '.tab'; OVER = NAME + '.over'; PAST = [1, 2, 3, 4, 5, 6].map((n) => NAME + '.past' + n);
   const canvas = document.getElementById('c') as HTMLCanvasElement, w = window as any, { land, mods, sound, atmosphere: atmos } = setup;
   await Promise.all([pix.load(), setup.menus?.load(), store.open(), prepareArt()]); // the art comes before the renderer, whose shaders use its sizes
-  const over = document.createElement('canvas'), gfx = new Gfx(canvas, over), inp = new Inp(canvas), ui = new Ui(); loadArt((n, d) => gfx.setTexture(n, d));
+  const over = document.createElement('canvas'), gfx = new Gfx(canvas, over), /** what the interface is drawn with, in its own pixels however fine it is */ pen = () => { const c = over.getContext('2d')!; c.setTransform(gfx.UD, 0, 0, gfx.UD, 0, 0); c.imageSmoothingEnabled = false; return c; }, inp = new Inp(canvas), ui = new Ui(); gfx.uiFine = setup.fine || 1; loadArt((n, d) => gfx.setTexture(n, d));
   if (setup.soundOff) ui.soundOff = setup.soundOff;
   let g!: Game, first = true, closing = false, /** game time when the spare was made */ spareT = 0, /** the same for all saves of one game */ run = '', told = -1e9, /** another tab has taken the game over */ away = false; const blank: Record<string, any> = {}; for (const m of mods) if (m.save) blank[m.id] = copy(m.save()); // how each module looks before anything happened, for New game
 
@@ -160,8 +161,8 @@ async function start(setup: Setup) {
       else if (!g.started) { g.t += dt; g.dt = dt; g.sense(dt); g.fx.update(dt, 1); g.fx.lights = []; } else { g.fx.lights = []; g.dt = 0; }
       ui.update(dt);
     } catch (e) { g.oops('loop', e); if (++broken > 200) throw e; }
-    g.world.pump(g.world.queue.length > 6 ? 2 : 1); try { sound.update(dt, g); } catch (e) { g.oops('sound', e); }
-    const hidden = ui.screen && !ui.screen.live && ui.screen.opaque; if (w.nodraw) { compose(g, live); if (ui.screen && look.now) ui.draw(over.getContext('2d')!, gfx.UW, gfx.UH, ui.t); /* the new menus know where things are from drawing them */ } else { const s = hidden ? null : compose(g, live); ui.draw(over.getContext('2d')!, gfx.UW, gfx.UH, ui.t); if (s) gfx.render(calm(s, settings)); else gfx.present(1); } frames++;
+    g.world.pump(g.world.queue.length > 6 ? 2 : 1, g.player?.vehicle?.fly ? 2 : undefined); try { sound.update(dt, g); } catch (e) { g.oops('sound', e); }
+    const hidden = ui.screen && !ui.screen.live && ui.screen.opaque; if (w.nodraw) { compose(g, live); if (ui.screen && look.now) ui.draw(pen(), gfx.UW, gfx.UH, ui.t); /* the new menus know where things are from drawing them */ } else { const s = hidden ? null : compose(g, live); ui.draw(pen(), gfx.UW, gfx.UH, ui.t); if (s) gfx.render(calm(s, settings)); else gfx.present(1); } frames++;
   };
   const loop = (now: number) => { if (!w.manual && !lost) frame(now); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   const keep = () => { if (g.started && !g.player.down) { closing = true; g.save(); closing = false; } }; addEventListener('pagehide', keep);

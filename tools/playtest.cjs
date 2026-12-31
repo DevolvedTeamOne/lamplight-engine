@@ -23,7 +23,7 @@ async function playOne({ seed, frames, setup = '', file, stay = 25, reload = 60,
 }
 function audit() {
   const src = {}, walk = (d) => { for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) { const p = d + '/' + f.name; if (f.isDirectory()) walk(p); else if (/\.(ts|js)$/.test(f.name) && !/\.gen\.js$|test\.ts$/.test(f.name)) src[p] = fs.readFileSync(path.join(ROOT, p), 'utf8'); } }; ['src', 'modules', 'game'].forEach(walk);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-')), out = path.join(dir, 'audit.cjs'); esbuild.buildSync({ entryPoints: [path.join(__dirname, 'playtest/audit.ts')], bundle: true, platform: 'node', outfile: out, loader: { '.woff2': 'dataurl', '.png': 'dataurl' }, define: { SOURCE: 'globalThis.SOURCE' }, banner: { js: 'globalThis.SOURCE=' + JSON.stringify(src).replace(/</g, '\\u003c') + ';' }, logLevel: 'error' });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-')), out = path.join(dir, 'audit.cjs'); esbuild.buildSync({ entryPoints: [path.join(__dirname, 'playtest/audit.ts')], bundle: true, platform: 'node', outfile: out, loader: { '.woff2': 'dataurl', '.png': 'dataurl', '.webp': 'dataurl' }, define: { SOURCE: 'globalThis.SOURCE' }, banner: { js: 'globalThis.SOURCE=' + JSON.stringify(src).replace(/</g, '\\u003c') + ';' }, logLevel: 'error' });
   const r = spawnSync(process.execPath, [out], { encoding: 'utf8', maxBuffer: 1e8 }); fs.rmSync(dir, { recursive: true, force: true }); if (r.status) throw new Error(r.stderr.slice(-800)); return JSON.parse(r.stdout);
 }
 const pct = (times, k) => { const n = times.reduce((a, b) => a + b, 0); let c = 0; for (let i = 0; i < times.length; i++) if ((c += times[i]) >= n * k) return i + 1; return times.length; };

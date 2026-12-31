@@ -2,6 +2,23 @@
 
 What was added, what was fixed, and what an older game has to do to take it in. What is new since the last version stands in `changes/`.
 
+## 1.7.0
+
+For games seen from high up, and for games with painted pictures.
+
+- **Added:** a player who flies. A module sets `player.vehicle.fly = true` while its vehicle is in the air: roofs stay closed, walls hide nothing, no room is entered, nobody is run over, no tyre tracks, wakes or splashes, and a blast counts the height in `player.z`. See `modules/vehicles/README.md`.
+- **Added:** `g.flags.camHint` takes `z`, which lifts the camera, and `fast`, which zooms at once in whole steps. `ht` goes down to 6 pixels a metre. The land is laid out around the middle of the picture, not around the player.
+- **Added:** below 14 pixels a metre the picture is calmer: surfaces are smoothed, sun and lamps throw shadows over the whole picture, and moving things high in the air have a dark contour. The map of fog and smoke is twice as wide for one who flies.
+- **Added:** `export const BARE = ['salt']` in `game/art.ts` names soft grounds on which no weeds and no lily pads come up.
+- **Added:** `parts.flash = 2` together with `parts.shadow = 0` draws without an outline, for smoke and dust.
+- **Added:** `fine: 3` in a game's setup gives the interface up to three dots for each of its pixels. Places, words and lines stay where and as blocky as they are, but a painting that is drawn smaller than it is keeps its detail, for portraits, cards and full-screen pictures. It never goes beyond what the screen can show. Without it nothing changes.
+- **Added:** `.webp` pictures can be imported like `.png`.
+- **Fixed:** a flat roof wider than 32 m was gone as soon as the corner of its house was out of the picture, and tall houses below the picture came in late.
+- **Fixed:** a surface of a game that is drawn like planks, tiles, bricks or a field had its pattern shifted from patch to patch.
+- **Fixed:** a push of the air from a module, `atmos.push()`, was forgotten unless it came at the right moment of the frame. It lasts until it is used now.
+- **Fixed:** three checks in the tests: two failed by chance, and one asked too much of slow computers.
+- **To upgrade:** nothing breaks, and old saves load. A game with a `camHint.ht` below 8 sees further than before, and one that pushes the air from a module may see more of it. A game that draws on `gfx.ui` by itself, outside `ui.draw`, multiplies its places by `gfx.UD` once it asks for a finer interface.
+
 ## 1.6.0
 
 The biggest step so far: a living town, a world that breaks, burns and floods, new light, sound, music and menus, seven languages, and tools to make a game, draw its map, test it and send it out. In short:

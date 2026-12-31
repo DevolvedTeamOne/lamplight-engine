@@ -152,7 +152,7 @@ export function updateHumans(g: Game, dt: number) {
     for (const m of all) if (m !== o && !m.dead) { const x = o.x - m.x, y = o.y - m.y; if (Math.abs(x) < .56 && Math.abs(y) < .56) { const d = hyp(x, y); if (d < .55 && d > .001) { o.x += x / d * (.55 - d) * .4; o.y += y / d * (.55 - d) * .4; } } } if (!p.vehicle && q < .55 && q > .01) { const k = (.55 - q) / q; if (o.side === 'player' && o.mode === 'follow') { o.x += (o.x - p.x) * k; o.y += (o.y - p.y) * k; } else { p.vx += (p.x - o.x) * k * 9; p.vy += (p.y - o.y) * k * 9; } }
     o.crouch = o.cr;
   }
-  if (all.some(o => o.unload)) g.people = g.people.filter((o: any) => !o.unload); g.hot = hot; g.eyes = eyes; g.awareN = (g.awareN || 0) + hot; p.seen += eyes; if (p.vehicle && p.vehicle.speed > 3.5 && !(p.vehicle.fly && p.z > 1.5)) for (const o of g.people as any[]) if (!o.riding && !o.dead && hyp(o.x - p.x, o.y - p.y) < 1.5 && !(o.fi && foeP(g, o)) && bumped(g, o, p.vehicle.speed)) hitPerson(g, o, p.vehicle.speed * 7, { kind: 'car', from: p, knock: 6, stagger: 2 });
+  if (all.some(o => o.unload)) g.people = g.people.filter((o: any) => !o.unload); g.hot = hot; g.eyes = eyes; g.awareN = (g.awareN || 0) + hot; p.seen += eyes; if (p.vehicle && !p.vehicle.fly && p.vehicle.speed > 3.5) for (const o of g.people as any[]) if (!o.riding && !o.dead && hyp(o.x - p.x, o.y - p.y) < 1.5 && !(o.fi && foeP(g, o)) && bumped(g, o, p.vehicle.speed)) hitPerson(g, o, p.vehicle.speed * 7, { kind: 'car', from: p, knock: 6, stagger: 2 });
   for (const c of g.camps.values() as Iterable<Camp>) place(g, c, dt); bodies(g, dt); dogs(g, dt);
 }
 function idle(g: Game, o: any, dt: number, q: number) {

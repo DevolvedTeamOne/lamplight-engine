@@ -10,7 +10,7 @@ const run = async (name, args) => { await turn(); const good = await start(name,
 /** a TypeScript test, bundled and run in node */
 const node = (name, file, key = name) => {
   const SOURCE = {}, walk = (d) => { for (const f of fs.readdirSync(at(d), { withFileTypes: true })) { const p = d + '/' + f.name; if (f.isDirectory()) walk(p); else if (/\.(ts|js)$/.test(f.name) && !/\.gen\.js$|test\.ts$/.test(f.name)) SOURCE[p] = fs.readFileSync(at(p), 'utf8'); } }; for (const d of ['src', 'game', 'modules']) walk(d);
-  const out = path.join(TMP, key + '.cjs'); esbuild.buildSync({ entryPoints: [at(file)], bundle: true, platform: 'node', outfile: out, loader: { '.woff2': 'dataurl', '.png': 'dataurl' }, define: { SOURCE: 'globalThis.SOURCE' }, banner: { js: 'globalThis.SOURCE=' + JSON.stringify(SOURCE).replace(/</g, '\\u003c') + ';' }, logLevel: 'error' }); return run(name, [out]);
+  const out = path.join(TMP, key + '.cjs'); esbuild.buildSync({ entryPoints: [at(file)], bundle: true, platform: 'node', outfile: out, loader: { '.woff2': 'dataurl', '.png': 'dataurl', '.webp': 'dataurl' }, define: { SOURCE: 'globalThis.SOURCE' }, banner: { js: 'globalThis.SOURCE=' + JSON.stringify(SOURCE).replace(/</g, '\\u003c') + ';' }, logLevel: 'error' }); return run(name, [out]);
 };
 (async () => {
   const quick = []; if (want('types')) quick.push(run('types', [at('node_modules/typescript/bin/tsc'), '-p', ROOT])); quick.push(run('build', [at('build.cjs')]));

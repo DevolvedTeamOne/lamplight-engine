@@ -2,6 +2,7 @@
 // trails.ts keeps the records, prints.ts draws them, src/press.ts puts them into the ground, follow.ts goes after them. This file connects them with the game.
 import type { Game } from '../../src/game';
 import type { Ground, Module, Prints } from '../../src/api';
+import { RISE } from '../../src/gfx';
 import { look } from '../../src/humans';
 import { touched } from '../../src/marks';
 import { OPTIONS } from '../../src/options';
@@ -98,7 +99,7 @@ export function ground(options: Options = {}): GroundModule {
   const checksum = (i: number) => { const x = (i % sheet.tt) * TILE, y = (i / sheet.tt | 0) * TILE, d = sheet.d; let s = 1; for (let j = y; j < y + TILE; j += 1) for (let o = (j * PN + x) * 2, e = o + TILE * 2; o < e; o += 2) s = Math.imul(s, 31) + d[o] + d[o + 1] * 7 | 0; return s; };
   function paint(i: number) { const tt = sheet.tt, M = tt - 1, mx = sheet.cx / TILE - tt / 2, my = sheet.cy / TILE - tt / 2, X = mx + (((i % tt) - mx) & M), Y = my + (((i / tt | 0) - my) & M), had = sheet.sent[i], was = sums[i], fresh = sheet.due[i]; wornT[i] = 0; const any = piece(t, brush, X * TILE, Y * TILE); sums[i] = any ? checksum(i) : 0; if (!fresh && had === (any ? 1 : 0) && was === sums[i]) sheet.tile[i] = 0; }
   function picture(dt: number) {
-    const p = G.player; if (w().level) return; const jump = Math.abs(p.x * PM - sheet.cx) > 640 || Math.abs(p.y * PM - sheet.cy) > 640; sheet.follow(p.x, p.y); const tt = sheet.tt, M = tt - 1, mx = sheet.cx >> 6, my = sheet.cy >> 6; let n = jump ? 999 : 2; if (jump) sums.fill(0);
+    const P = G.player, c = G.cam, up = P.vehicle?.fly && G.ht < 14 ? Math.max(0, c.z - .8) * RISE : -1, p = up < 0 ? P : { x: c.x - up, y: c.y - up }; /* for one who flies far below the camera, the ground in the middle of the picture */ if (w().level) return; const jump = Math.abs(p.x * PM - sheet.cx) > 640 || Math.abs(p.y * PM - sheet.cy) > 640; sheet.follow(p.x, p.y); const tt = sheet.tt, M = tt - 1, mx = sheet.cx >> 6, my = sheet.cy >> 6; let n = jump ? 999 : 2; if (jump) sums.fill(0);
     if (sheet.due.indexOf(1) >= 0) for (let r = 0; r <= tt / 2 && n > 0; r++) for (let y = -r; y <= r && n > 0; y++) for (let x = -r; x <= r && n > 0; x += Math.abs(y) === r ? 1 : Math.max(1, 2 * r)) { const i = ((my + y) & M) * tt + ((mx + x) & M); if (sheet.due[i]) { paint(i); n--; } }
     if ((tileT += dt) < .1 || n < 2) return; tileT = 0; let i = wornT.indexOf(1); if (i < 0 || frame % 3) for (let j = 0; j < sheet.due.length; j++) { tileAt = (tileAt + 1) % sheet.due.length; if (sheet.some[tileAt]) { i = tileAt; break; } } if (i >= 0) paint(i);
   }
@@ -122,7 +123,7 @@ export function ground(options: Options = {}): GroundModule {
       if (!on) return; if (fresh) { fresh = false; bald(); } const p = g.player, W = g.world, S: any = g.weather, gone = pass(dt * g.hourRate); frame++;
       const cover = S.cover || 0; if (cover > .3) snowy = true; else if (snowy && cover < .05) { snowy = false; t.thaw(); } if (gone > .4) for (let i = 0; i < sheet.due.length; i++) if (sheet.some[i]) sheet.due[i] = 1;
       const V = g.veh, cur = p.vehicle, D = V?.VEHICLES;
-      if (!cur) { if (!(p.z > .3)) { step(PLAYER, p, .62 + .34 * (p.run || 0), 0, 1); if (blood) drip(p, PLAYER); } } else { p._gx = undefined; p._gn = 0; if (cur.uid && !cur.afloat && !D) roll(cur, p.x, p.y, p.a, 1.8, 1.2, cur.kind === 'car' ? 4 : 5); }
+      if (!cur) { if (!(p.z > .3)) { step(PLAYER, p, .62 + .34 * (p.run || 0), 0, 1); if (blood) drip(p, PLAYER); } } else { p._gx = undefined; p._gn = 0; if (cur.uid && !cur.afloat && !cur.fly && !D) roll(cur, p.x, p.y, p.a, 1.8, 1.2, cur.kind === 'car' ? 4 : 5); }
       if (!W.level && D && V.fleet) for (const v of V.fleet()) if (Math.abs(v.x - p.x) < 60 && Math.abs(v.y - p.y) < 60) { const d = D[v.model]; if (d) roll(v, v.x, v.y, v.a, d.W, d.wb / 2, d.kind === 'car' ? 4 : 5); }
       if (O.people !== false) for (const o of g.people as any[]) { const u = o.x - p.x, v = o.y - p.y; if (u > FAR || u < -FAR || v > FAR || v < -FAR || o.dead || o.riding) continue; step(PEOPLE, o, .66, 0, .94); if (blood) drip(o, PEOPLE); }
       if (O.animals !== false) for (const o of g.animals as any[]) { const u = o.x - p.x, v = o.y - p.y; if (u > FAR || u < -FAR || v > FAR || v < -FAR || o.dead || o.z > .3) continue; let k = o._gk; if (k === undefined) { const f = O.feet?.[o.kind] ?? FEET[o.kind] ?? ''; k = o._gk = f ? FOOTS.indexOf(f) : -1; } if (k >= 0) { const s = clamp((o.r || .3) * 2.4, .55, 1.5); step(ANIMALS, o, .92 * s, k, s); if (blood) drip(o, ANIMALS); } }

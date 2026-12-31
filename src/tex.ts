@@ -5,6 +5,7 @@ export const TEX = SURFACES.map(s => s[0]), T: Record<string, number> = {}; TEX.
 /** the pattern each surface is drawn with */ const LIKE = SURFACES.map(s => s[2] || s[0]);
 /** average colour of every surface used as ground */ export const GROUND: Record<string, string> = Object.fromEntries(SURFACES.map(s => [s[0], s[1]]));
 export const SOFT = new Set(SURFACES.flatMap((s, i) => s[3] ? [i] : [])), DEEP = new Set(SURFACES.flatMap((s, i) => s[3] === 'deep' ? [i] : []));
+/** grounds whose pattern runs on from tile to tile, so that no patch of it may be shifted: these, and whatever is drawn like one of them */ export const FITTED = LIKE.flatMap((n, i) => ['sidewalk', 'cobble', 'brick', 'planks', 'tile', 'crop', 'plow'].includes(n) || TEX[i] === 'plow' ? [i] : []);
 export const TS = 32, TL = 96; // the size the drawn ones are made at, and the size of a layer on the card
 export const FRONTS = FR.map(f => f[0]), F0 = TEX.length, MARKS = MK;
 /** Where a front sits in its layer, as x0 y0 x1 y1 from 0 to 1. */
