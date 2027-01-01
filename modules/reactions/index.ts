@@ -108,7 +108,7 @@ export function reactions(opt: Options = {}): Reactions {
   }
   const was = new Map<any, { mode: string; tx?: number; ty?: number; until: number }>();
   /** they run for a while, then go on with what they did */
-  function flee(o: any, x: number, y: number, secs: number) { if (o.fi || o.mode === 'sit' && o.immortal) return; if (!was.has(o)) was.set(o, { mode: o.mode, tx: o.tx, ty: o.ty, until: 0 }); const s = G.world.slide(x, y, 0.3); was.get(o)!.until = G.t + secs; o.mode = 'flee'; o.tx = s.x; o.ty = s.y; }
+  function flee(o: any, x: number, y: number, secs: number) { if (o.fi || o.mode === 'sit' && o.immortal) return; if (!was.has(o) || o.mode !== 'flee' /* fear or the law had them running first and has let them go since: that is what they go back to, or they would run for ever */) was.set(o, { mode: o.mode, tx: o.tx, ty: o.ty, until: 0 }); const s = G.world.slide(x, y, 0.3); was.get(o)!.until = G.t + secs; o.mode = 'flee'; o.tx = s.x; o.ty = s.y; }
   /** on fire: to the nearest water, or anywhere */
   function panic(a: any, C: Coat, F: Field) {
     C.burn = Math.max(0, C.burn - TICK); for (let i = 0; i < 2; i++) G.fx.burst('ember', a.x, a.y, 1, R.ch(0.3) ? 1 : 0); (G.fx as any).flame(a.x + R.r(-0.18, 0.18), a.y + R.r(-0.18, 0.18), R.r(0.2, a.pid ? 1.3 : 0.7), R.r(0.4, 0.8)); harm(a, 7 * TICK, 'fire'); if (a.dead) return;

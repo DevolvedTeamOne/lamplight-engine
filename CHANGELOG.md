@@ -2,6 +2,11 @@
 
 What was added, what was fixed, and what an older game has to do to take it in. What is new since the last version stands in `changes/`.
 
+## 1.8.1
+
+- **Fixed:** somebody who was frightened and caught fire at the same time ran for ever. They go back to what they did now.
+- **Fixed:** the check that a card which does nothing is found counted fires far down the street, and failed by chance.
+
 ## 1.8.0
 
 People, animals and things no longer melt into what is behind them.
