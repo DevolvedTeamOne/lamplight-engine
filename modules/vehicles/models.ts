@@ -50,11 +50,11 @@ function sortOut(K: Kept) {
 }
 function stamped(P: Parts, F: Frame, v: any, sh: Shape, K: Kept) {
   const em = v.wrecked ? 0 : (sh.brake || 0) > .1 && sh.on ? .95 : sh.on && v.lights ? .5 : .06; if (em !== K.em) { K.em = em; K.there = undefined; for (const i of K.tails) K.P.buf[BOX][i * STRIDE + 15] = em; }
-  const B = drawCar(P, F, v, sh, 1), was = P.shadow, both = (Q: Parts) => { Q.stamp(B, K.P); Q.shadow = 0; Q.stamp(B, K.thin); Q.shadow = was; }, plain = !P.dissolve && !P.flash && was === 1, L = K.last;
+  const B = drawCar(P, F, v, sh, 1), was = P.shadow, both = (Q: Parts) => { Q.stamp(B, K.P); Q.shadow = 0; Q.solid = was; Q.stamp(B, K.thin); Q.shadow = was; Q.solid = 0; }, plain = !P.dissolve && !P.flash && was === 1, L = K.last;
   let still = plain && !!L && L[12] === P.lift && L[13] === P.indoor; if (still) for (let i = 0; i < 12; i++) if (L![i] !== B[i]) { still = false; break; }
   if (!still) { K.there = undefined; K.last = plain ? [...B, P.lift, P.indoor] : undefined; both(P); return; }
-  if (!K.there) { bench.clear(); bench.lift = P.lift; bench.indoor = P.indoor; both(bench); K.there = lists(); }
-  for (let k = 0; k < 4; k++) { const from = K.there.buf[k], i = P.n[k] * STRIDE; if (!from.length) continue; if (i + from.length > P.buf[k].length) { const b = new Float32Array(Math.max(P.buf[k].length * 2, i + from.length)); b.set(P.buf[k]); P.buf[k] = b; } P.buf[k].set(from, i); P.n[k] += K.there.n[k]; }
+  const tag = P.tag; if (!K.there) { bench.clear(); bench.lift = P.lift; bench.indoor = P.indoor; both(bench); K.there = lists(); }
+  for (let k = 0; k < 4; k++) { const from = K.there.buf[k], i = P.n[k] * STRIDE; if (!from.length) continue; if (i + from.length > P.buf[k].length) { const b = new Float32Array(Math.max(P.buf[k].length * 2, i + from.length)); b.set(P.buf[k]); P.buf[k] = b; } P.buf[k].set(from, i); P.n[k] += K.there.n[k]; for (let b = P.buf[k], j = i + 17, end = i + from.length; j < end; j += STRIDE) b[j] = tag; }
 }
 /** is the body that is shown now a bent one */ export const folded = (v: Vehicle) => !!own.get(v)?.fold;
 /** The same picture as drawVehicle, for a vehicle that is drawn every frame. `may` says whether a body may be built now: a few in a frame are plenty. Until then the last one is shown. */

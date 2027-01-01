@@ -46,13 +46,13 @@ vec3 tuv(vec3 p,vec3 n){return abs(n.z)>.6?vec3(p.xy,0):abs(n.x)>abs(n.y)?vec3(p
 const CALM = `uniform vec2 uFar;vec4 calm(vec3 u,float k){if(k<=0.)return texture(uTex,u);vec3 c=vec3(0);float n=0.,a=0.;for(int i=0;i<4;i++){vec4 t=texture(uTex,u+vec3(vec2(i&1,i>>1)*2.*k-k,0));if(t.a>=.4){c+=t.rgb;n++;a=max(a,t.a);}}return n<2.?vec4(c/max(n,1.),0):vec4(c/n,a);}
 `;
 const STATIC_VS = HEAD + `layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;layout(location=2)in vec4 aC;layout(location=3)in vec4 aM;layout(location=4)in float aB;
-uniform vec3 uChunk;uniform float uTime,uWind;uniform vec2 uWOrg,uWindV,uDrift;out vec3 vP,vL,vN;out vec4 vC;flat out ivec4 vM;flat out int vB;
+uniform vec3 uChunk;uniform float uTime,uWind;uniform vec2 uWOrg,uWindV,uDrift;out vec3 vP,vL,vN;out vec4 vC;flat out ivec4 vM;flat out int vB,vT;
 #ifdef SHADOW
 uniform mat4 uSM;
 #else
 uniform sampler2D uTread;uniform vec3 uTreadO;
 #endif
-void main(){vec3 p=aP+uChunk;vL=aP;vM=ivec4(aM*255.+.5);
+void main(){vec3 p=aP+uChunk;vL=aP;vM=ivec4(aM*255.+.5);vT=vM.z>>5;vM.z&=31;
  if((vM.y&1)!=0&&dot(uWindV,uWindV)>0.){float gu=vn((p.xy+uWOrg-uDrift)*.045),h=min(aP.z,5.);p.xy+=uWindV*(.012+.05*gu*gu)*h+uWindV.yx*vec2(-1,1)*sin(uTime*(1.7+length(uWindV)*.35)+p.x*.9+p.y*.7)*.016*h;}
  else if((vM.y&1)!=0){float w=sin(uTime*1.7+p.x*.9+p.y*.7)*.06*uWind*min(aP.z,5.);p.x+=w;p.y+=w*.6;}
  #ifndef SHADOW
@@ -69,7 +69,7 @@ void main(){vec3 p=aP+uChunk;vL=aP;vM=ivec4(aM*255.+.5);
 #endif
 }`;
 const CUT = `uniform vec4 uCut[4];uniform vec3 uPl;uniform vec2 uPlS;uniform float uPlD,uReveal;
-in vec3 vP,vL,vN;in vec4 vC;flat in ivec4 vM;flat in int vB;uniform float uWin,uWet,uLv,uBase,uLamps;
+in vec3 vP,vL,vN;in vec4 vC;flat in ivec4 vM;flat in int vB,vT;/* 1: a thing, not a part of a building */uniform float uWin,uWet,uLv,uBase,uLamps;
 #ifdef RELIEF
 uniform float uRelief;${RELIEF}
 #endif
@@ -114,10 +114,10 @@ void main(){
 #endif
 #ifdef RELIEF
  if(dot(geo,vec3(.6124,.6124,.5))<0.&&vM.z!=4&&(vM.y&2)==0){col=vec3(.075,.07,.11);em=0.;n=geo=vec3(0,0,1);}vec2 oc=octE(geo);
- o0=vec4(col,em);o1=vec4(n*.5+.5,oc.x);o2=vec4(wt,(vM.w&1)!=0?1.:0.,(vM.y&128)!=0?.6:.5,oc.y);
+ o0=vec4(col,em);o1=vec4(n*.5+.5,oc.x);o2=vec4(wt,(vM.w&1)!=0?1.:0.,(vM.y&128)!=0?.6:vT>0?.4:.5,oc.y);
 #else
  if(dot(geo,vec3(.6124,.6124,.5))<0.&&vM.z!=4&&(vM.y&2)==0){col=vec3(.075,.07,.11);em=0.;n=vec3(0,0,1);}
- o0=vec4(col,em);o1=vec4(n*.5+.5,1);o2=vec4(wt,(vM.w&1)!=0?1.:0.,(vM.y&128)!=0?.6:.5,0);
+ o0=vec4(col,em);o1=vec4(n*.5+.5,1);o2=vec4(wt,(vM.w&1)!=0?1.:0.,(vM.y&128)!=0?.6:vT>0?.4:.5,0);
 #endif
 #endif
 }`;
@@ -220,7 +220,7 @@ void main(){vec3 n=normalize(vN),geo=n;vec3 q=tuv(vL,vLN);vec4 k=vC;float wt=0.;
  vec4 t=texture(uTex,vec3(q.xy,vE.x));
 #endif
  if(t.a<.4)discard;t.rgb*=1.5;if(vE.z>bay(gl_FragCoord.xy+uCamS))discard;
- float fl=fract(vE.w*.5)*2.;if(fl>1.)fl=1.;vec3 c=mix((t.a<.7?t.rgb:k.rgb*t.rgb),vec3(1,.96,.88),fl*.85);o0=vec4(c,max(k.a,fl*.8));o1=vec4(n*.5+.5,1);o2=vec4(wt,vE.y,vE.w>=3.5||vE.w>=1.5&&vW.z<.06?0.:1.,0);
+ float fl=fract(vE.w*.5)*2.;if(fl>1.)fl=1.;vec3 c=mix((t.a<.7?t.rgb:k.rgb*t.rgb),vec3(1,.96,.88),fl*.85);o0=vec4(c,max(k.a,fl*.8));o1=vec4(n*.5+.5,1);int id=int(vE.y*.5+.01);o2=vec4(wt,vE.y-2.*float(id),vE.w>=3.5||vE.w>=1.5&&vW.z<.06?0.:float(192+id)/255.,0); // from 192 up it is a thing, and which one: see tag in parts.ts
 #ifdef RELIEF
  vec2 oc=octE(geo);o1.a=oc.x;o2.a=oc.y;
 #endif
@@ -250,8 +250,9 @@ void main(){ivec2 i=ivec2(gl_FragCoord.xy);vec4 a=texelFetch(g0,i,0);float z=tex
 const BLUR_FS = `#version 300 es
 precision highp float;uniform sampler2D uS;uniform vec2 uD;uniform float uTh;out vec4 o;
 void main(){vec2 s=vec2(textureSize(uS,0));vec2 uv=gl_FragCoord.xy*uD.y/s;vec3 c=vec3(0);float w=0.;for(int i=-5;i<=5;i++){float k=exp(-float(i*i)*.09);vec2 d=uTh>0.?vec2(float(i)*2.,0):vec2(0,float(i));vec4 t=texture(uS,uv+d/s);vec3 v=uTh>0.?max(t.rgb-uTh,0.)+t.rgb*t.a*.5:t.rgb;c+=v*k;w+=k;}o=vec4(c/w,1);}`;
-const WET_FS = HEAD + GB + `uniform sampler2D uLit;uniform float uTime,uWet,uRain;uniform vec2 uWOrg;uniform vec3 uFogC;out vec4 o;
+const WET_FS = HEAD + GB + `uniform sampler2D uLit;uniform float uTime,uWet,uRain,uInk;uniform vec2 uWOrg;uniform vec3 uFogC;out vec4 o;
 float ld(ivec2 i){return uCamD-(texelFetch(gz,i,0).r*2.-1.)*90.;}
+/* which moving thing, -1 for one that belongs to the place, 0 for ground, walls and plants */int thing(ivec2 q){float b=texelFetch(g2,q,0).b;return b>.3&&b<.45?-1:max(int(b*255.+.5)-192,0);}
 void main(){ivec2 i=ivec2(gl_FragCoord.xy),mx=ivec2(uRes)-1;float z=texelFetch(gz,i,0).r;vec4 lit=texelFetch(uLit,i,0);vec3 c=lit.rgb;if(z>=1.){o=lit;return;}
  vec4 e=texelFetch(g2,i,0);vec3 n=texelFetch(g1,i,0).xyz*2.-1.;float d=ld(i);float gz0=unproj(gl_FragCoord.xy,z).z;
  // wet ground mirrors whatever stands above it, torn into rows the way water tears it
@@ -260,9 +261,15 @@ void main(){ivec2 i=ivec2(gl_FragCoord.xy),mx=ivec2(uRes)-1;float z=texelFetch(g
   for(int k=2;k<168;k+=3){ivec2 q=ivec2(i.x+ox,i.y+k);if(q.y>mx.y||q.x<0||q.x>mx.x)break;float zq=texelFetch(gz,q,0).r;if(zq>=1.)continue;vec3 Q=unproj(vec2(q)+.5,zq);float qz=Q.z-gz0;float need=2.*qz*K*uPpm*str;if(qz>.05&&abs(need-float(k))<3.8){vec4 r4=texelFetch(uLit,q,0);rf=r4.rgb*(.62+r4.a*1.1);hit=1.;break;}}
   float gap=step(.24+.2*uRain,h21(vec2(row*3.+floor(uTime*(1.+uRain*5.)+h21(vec2(row,7.))*9.),floor(sp.x/7.))));float fr=e.r*mix(.52,.92,gap);c=mix(c,c*.42+rf*1.18,hit*fr);if(hit<.5)c+=uFogC*vec3(.10,.13,.22)*1.5*e.r*(.6+.8*vn(sp*vec2(.03,.12)));}
  // pixel edges. From far away a moving thing high above what lies behind it gets a dark contour (far)
- float ed=0.,hi=0.,far=0.;if(e.b>.2){for(int k=0;k<4;k++){ivec2 q=clamp(i+(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1)),ivec2(0),mx);float dq=ld(q);if(d-dq>.28&&(k!=3))ed=1.;if(e.b>.75&&uPpm<${(FAR * Math.SQRT2).toFixed(2)}&&d-dq>2.5){ivec2 w=i-(q-i);if(d-ld(clamp(w,ivec2(0),mx))<1.5&&d-ld(clamp(w+w-i,ivec2(0),mx))<1.5)far=1.;}if(e.b>.75&&dq-d>.5&&(k==2||k==0))hi=max(hi,.9);vec3 nq=texelFetch(g1,q,0).xyz*2.-1.;if(abs(d-dq)<.2&&n.z>.6&&nq.z<.4&&k==3)hi=max(hi,.55);}}
- float str=e.b>.75?.62:e.b>.55?.2:.42;c*=1.-ed*str*(1.-lit.a);c=c*(1.+hi*.55)+hi*(1.-ed)*(e.b>.75?.05:.012)*vec3(.7,.8,1.2)*(1.-lit.a);c=mix(c,vec3(.10,.035,.12),far*.9);
- o=vec4(c,lit.a);}`;
+ float ed=0.,hi=0.,far=0.,ink=0.,rim=0.;int me=thing(i);
+ // The outline. It lies outside, on what is behind, so a thin arm keeps its colour. Nothing where feet meet the ground, for there the ground is nearer. On a dark background, where black is lost, the edge of the thing itself catches some light
+ if(uInk>0.)for(int k=0;k<4;k++){ivec2 q=clamp(i+(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1)),ivec2(0),mx);int it=thing(q);if(it==0&&me<=0||it<0&&me<0)continue;float dq=ld(q)-d;
+  if(it<0&&dq>.1&&thing(clamp(i+i-q,ivec2(0),mx))>=0)ink=max(ink,.8); // the other side is looked at too, or the holes of a thing that is fading out would fill up
+  if(it>0&&dq>(it==me?1.6:.1))ink=1.;if(me>0&&it!=me&&dq<-.1&&k!=3){vec3 b=texelFetch(uLit,q,0).rgb;rim=max(rim,1.-smoothstep(.02,.09,dot(b,vec3(.3,.5,.2))));}}
+ if(e.b>.2){for(int k=0;k<4;k++){ivec2 q=clamp(i+(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1)),ivec2(0),mx);float dq=ld(q);if(d-dq>.28&&(k!=3)&&(uInk<=0.||me==0||thing(q)==me))ed=1.;if(e.b>.75&&uInk<=0.&&uPpm<${(FAR * Math.SQRT2).toFixed(2)}&&d-dq>2.5){ivec2 w=i-(q-i);if(d-ld(clamp(w,ivec2(0),mx))<1.5&&d-ld(clamp(w+w-i,ivec2(0),mx))<1.5)far=1.;}if(e.b>.75&&dq-d>.5&&(k==2||k==0))hi=max(hi,.9);vec3 nq=texelFetch(g1,q,0).xyz*2.-1.;if(abs(d-dq)<.2&&n.z>.6&&nq.z<.4&&k==3)hi=max(hi,.55);}}
+ float str=e.b>.75?mix(.62,.5,uInk):e.b>.55?.2:mix(.42,.66,uInk);c*=1.-ed*str*(1.-lit.a);c=c*(1.+hi*.55)+hi*(1.-ed)*(e.b>.75?.05:.012)*vec3(.7,.8,1.2)*(1.-lit.a);c=mix(c,vec3(.10,.035,.12),far*.9);
+ c+=vec3(.10,.13,.20)*rim*uInk*(1.-lit.a);ink*=uInk;c=mix(c,vec3(.004,.003,.008),ink);
+ o=vec4(c,lit.a*(1.-ink));}`;
 // long broken streaks under every lamp on wet ground
 const GLINT_VS = HEAD + `layout(location=0)in vec4 lA;layout(location=1)in vec4 lB;layout(location=2)in vec4 lC;layout(location=3)in vec3 lD;flat out vec4 A,B,D;flat out vec3 S;
 void main(){A=lA;B=lB;D=lC;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec4 c=proj(vec3(lA.xy,lD.x));vec2 px=(c.xy*.5+.5)*uRes;float L=2.*min(lA.z-lD.x,5.4)*K*uPpm;S=vec3(px,L);vec2 a=px+vec2(q.x*15.,q.y>0.?8.:-L*1.12-8.);gl_Position=lB.w*(lA.z-lD.x)<.12||lC.z>0.?vec4(3,3,3,1):vec4(a/(uRes*.5)-1.,0,1);}`;
@@ -316,6 +323,7 @@ export class Gfx {
   inst: { vao: WebGLVertexArrayObject; ib: WebGLBuffer; nv: number; cap: number }[] = []; polTex: WebGLTexture; visTex: WebGLTexture; lightVao: any; lightBuf: any; lightHt: any; empty: any;
   polar = new Float32Array(POL * MAXL); rows = new Rows(MAXL); /** the name of the graphics card */ card = ''; /** true when there is none, or the browser does not use it */ get software() { return /swiftshader|llvmpipe|software|basic render/i.test(this.card); } hdr = true; ui: HTMLCanvasElement; uiTex: WebGLTexture; SM = 3072; stats = { chunks: 0, lights: 0, parts: 0, sun: 0, faces: 0, draws: 0 }; lightMo: any;
   /** the lighting: what the player chose (0 Auto, 1 Low, 2 Medium, 3 High, 4 Full), what Auto takes, and `force` for tests and pictures, which goes before both */ want = 0; autoOf = () => 3; force = 0; private light: Lighting | null = null; private no3 = false;
+  /** how black the outlines of people, animals, vehicles and things are, 0 to 1. The setting `lines` sets it */ ink = 1;
   /** single parts of the lighting that can be turned off, to compare */ show = { relief: true, soft: true, lamps: true, bounce: true, glow: true, tone: true };
   get level() { if (this.no3 || !this.hdr) return 1; return this.force || this.want || (this.software || this.lean ? 1 : clamp(Math.round(this.autoOf()), 1, 4)); }
   /** set timing, and ms holds the milliseconds of each pass on the graphics card, where the browser tells */ timing = false; ms: Record<string, number> = {}; private tm: any = null; private tq: { n: string; q: any }[] = [];
@@ -471,7 +479,7 @@ export class Gfx {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.lit); u = use(X ? X.P.lit : 'lit'); gbuf(u); this.bind(u, 'uL', 10, this.tex.light); if (X) { this.bind(u, 'uGi', 12, X.t.gi2); this.bind(u, 'uRad', 13, X.t.rad); gl.uniform1f(u.uHasGi, gi ? 1 : 0); gl.uniform3fv(u.uShift, X.shift); } else gl.uniform1f(u.uEm, 1); full();
     // 7. wet streets and outlines, then lamp streaks
     const am = s.amb, fogC = [am[0] * .9 + s.sunCol[0] * .28 + .02, am[1] * .9 + s.sunCol[1] * .28 + .025, am[2] * .9 + s.sunCol[2] * .28 + .035];
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.lit2); u = use('wet'); gbuf(u); this.bind(u, 'uLit', 10, this.tex.lit); gl.uniform1f(u.uWet, s.wet); gl.uniform1f(u.uRain, s.rain); gl.uniform3fv(u.uFogC, fogC); full();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.lit2); u = use('wet'); gbuf(u); gl.uniform1f(u.uInk, this.ink); this.bind(u, 'uLit', 10, this.tex.lit); gl.uniform1f(u.uWet, s.wet); gl.uniform1f(u.uRain, s.rain); gl.uniform3fv(u.uFogC, fogC); full();
     if (wet) { this.clock('water'); Q.surface(use, s, s.windV || [s.wind, s.wind * .4]); const t = this.tex; [t.z, Q.t.z] = [Q.t.z, t.z]; const two = !!X && X.level > 2 && Q.level > 2; if (two) this.light2(X!, use, gbuf, full, s, M, Rr, L, ld, cube); Q.mix(use, s, full, { M, two, sun: sunOn, bed: Q.t.z, fogC }); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.lit2); }
     if (L.length && (s.wet > .05 || wet)) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); u = use('gli'); gbuf(u); this.bind(u, 'uPol', 6, this.polTex); gl.uniform1f(u.uRain, s.rain); gl.bindVertexArray(this.lightVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, L.length); gl.disable(gl.BLEND); }
     this.clock(''); s.atmos?.pass(this, { L, ld, org: s.org, camS: this.camS, camD, ppm, W, H, M, target: this.fb.lit2, head: HEAD, POL });

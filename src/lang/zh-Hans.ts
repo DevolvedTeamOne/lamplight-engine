@@ -142,6 +142,8 @@ export const zhHans: Pack = {
     'How far the colors move. Lower keeps more of the painted look.': '颜色移动多少。越低越接近原画。',
     'Brightness': '亮度',
     'Turn it up if nights are too dark to play.': '夜里太暗看不清时调高。',
+    'Outlines': '描边',
+    'A black line around people, animals, vehicles and things, so that they stand out from what is behind them.': '在人、动物、车辆和物品周围画一条黑线，让它们从背景中显出来。',
     'Highlight': '突出显示',
     'Calms the picture down and marks what matters: a square ring for enemies, a dotted ring for friends, a yellow point on things you can use.': '让画面更安静，并标出重点：敌人是方环，朋友是点环，能用的东西是黄点。',
     'Camera': '镜头',

@@ -7,7 +7,7 @@ const byte = (v: number) => (v = v * 255, v < 0 ? 0 : v > 255 ? 255 : v | 0), di
 /** Collects four-cornered faces, 28 bytes for each corner: place (3 floats), direction, colour and glow, surface and what cuts it, building. */
 export class MB {
   ab = pad; f = new Float32Array(pad); u = new Uint32Array(pad); q = 0;
-  layer = 0; flags = 0; cut = 0; ind = 0; bid = 0; em = 0; /** 0 to 127, how worn the face is (World.wearOf): goes into the upper bits of the byte that says indoors. 0 is new and dry */ wear = 0;
+  layer = 0; flags = 0; cut = 0; ind = 0; bid = 0; em = 0; /** 1: a thing that stands there, not a part of a building. It gets an outline */ thing = 0; /** 0 to 127, how worn the face is (World.wearOf): goes into the upper bits of the byte that says indoors. 0 is new and dry */ wear = 0;
   grow() { const n = new ArrayBuffer(this.ab.byteLength * 2); new Uint8Array(n).set(new Uint8Array(this.ab)); this.ab = pad = n; this.f = new Float32Array(n); this.u = new Uint32Array(n); }
   /** one corner. n: direction, c: colour, both packed */ private corner(o: number, x: number, y: number, z: number, n: number, c: number, k: number) { const f = this.f, u = this.u; f[o] = x; f[o + 1] = y; f[o + 2] = z; u[o + 3] = n; u[o + 4] = c; u[o + 5] = k; f[o + 6] = this.bid; }
   /** a face of one direction and one colour, without a list in between: most of the world is made of these */
@@ -15,7 +15,7 @@ export class MB {
     if ((this.q + 1) * 112 > this.ab.byteLength) this.grow(); const o = this.q++ * 28, C = (byte(c[0]) | byte(c[1]) << 8 | byte(c[2]) << 16 | (this.em * 255 & 255) << 24) >>> 0, k = this.kind();
     this.corner(o, x0, y0, z0, n, C, k); this.corner(o + 7, x1, y1, z1, n, C, k); this.corner(o + 14, x2, y2, z2, n, C, k); this.corner(o + 21, x3, y3, z3, n, C, k);
   }
-  private kind() { return ((this.layer & 255) | (this.flags & 255) << 8 | (this.cut & 255) << 16 | ((this.ind ? 1 : 0) | (this.wear & 127) << 1) << 24) >>> 0; }
+  private kind() { return ((this.layer & 255) | (this.flags & 255) << 8 | (this.cut | this.thing << 5) << 16 | ((this.ind ? 1 : 0) | (this.wear & 127) << 1) << 24) >>> 0; }
   quad(p: number[], n: number[], c: number[], n2?: number[][], uv?: number[]) {
     if ((this.q + 1) * 112 > this.ab.byteLength) this.grow(); const o = this.q++ * 28, k = this.kind(), e = (this.em * 255 & 255) << 24, rg = byte(c[0]) | byte(c[1]) << 8, b = byte(c[2]) << 16, d = n2 ? 0 : dir(n);
     for (let i = 0; i < 4; i++) this.corner(o + i * 7, p[i * 3], p[i * 3 + 1], p[i * 3 + 2], n2 ? dir(n2[i]) : d, ((uv ? (uv[i * 2] * 255 & 255) | (uv[i * 2 + 1] * 255 & 255) << 8 : rg) | b | e) >>> 0, k);
@@ -144,13 +144,13 @@ export function buildChunk(w: World, cx: number, cy: number) {
       else if (lv === f - 1 && w.mat[k] !== VOID && w.mat[k] !== T.water && !(w.fl[k] & HOLE)) { let h = w.bAt(k); if (!h) for (const o of w.buildings.values()) if (x >= o.x - 3 && y >= o.y - 3 && x < o.x + o.w + 3 && y < o.y + o.h + 3) h = o; if (!h) continue; let n = 0; for (const [a, e] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) n += +(gone(x + a, y + e) < 0); debris(m, i, j, x, y, { b: h, roof: h.roof === 'gable' ? (h.ext === 'corrugated' ? outside(h) : T.shingle) : T.tar, rc: col(h.roofCol), wall: outside(h), ec: skin(h.ext, h.extCol), matter: matterOf(1, null, h), floors: (w.tops.get(h.id) || 0) - lv, rim: n, open: !!(w.fl[k] & OPEN) }); } } }
   for (const r of w.stairs) if (r.lv === lv && Math.floor(r.x / CH) === cx && Math.floor(r.y / CH) === cy) { const k = w.idx(r.x, r.y); if (k >= 0) flight(m, r, ox, oy, w.bi[k], w.fl[k] & 1); }
   // props
-  for (const p of w.propsIn(ox, oy, CH)) { const D = PROPS[p.k]; if (!D || SCENERY[p.k]) continue; const X = p.x - ox, Y = p.y - oy, S = p.s || 1, r = ((p.rot % 4) + 4) % 4, k = w.idx(Math.floor(p.x), Math.floor(p.y)), ind = k >= 0 && (w.fl[k] & 1), b = k >= 0 ? w.bAt(k) : null; m.ind = ind ? 1 : 0; m.bid = b ? b.id : 0; m.cut = ind ? (D.h > 1.5 ? 3 : 0) : D.h > 1.6 ? 6 : 0; m.flags = 0; let first = true;
+  for (const p of w.propsIn(ox, oy, CH)) { const D = PROPS[p.k]; if (!D || SCENERY[p.k]) continue; const X = p.x - ox, Y = p.y - oy, S = p.s || 1, r = ((p.rot % 4) + 4) % 4, k = w.idx(Math.floor(p.x), Math.floor(p.y)), ind = k >= 0 && (w.fl[k] & 1), b = k >= 0 ? w.bAt(k) : null; m.ind = ind ? 1 : 0; m.bid = b ? b.id : 0; m.cut = ind ? (D.h > 1.5 ? 3 : 0) : D.h > 1.6 ? 6 : 0; m.flags = 0; m.thing = D.soft ? 0 : 1; let first = true;
     if ((p as any).m) { const F = (p as any).m.slice(); F[9] -= ox; F[10] -= oy; m.cut = ind ? (F[11] > 1.5 ? 3 : 0) : F[11] > 1.6 ? 6 : 0; for (const q of (p as any).parts || D.b) { m.layer = q[9] >= F0 ? T.metal : q[9]; m.em = q[10]; m.obox(F, q, p.tint && q[6] === D.b[0]?.[6] && q[7] === D.b[0][7] && q[8] === D.b[0][8] ? col(p.tint) : [q[6], q[7], q[8]]); } m.em = 0; continue; }
-    if (p.k === 'bush') { bush(m, X, Y, p, S, w); continue; }
+    if (p.k === 'bush') { m.thing = 0; bush(m, X, Y, p, S, w); continue; }
     /** things are younger than the house they stand in, and those of no particular matter stay clean */ const pw2 = W ? W(b, Math.floor(p.x), Math.floor(p.y), 1, 1) >> 1 : 0;
     for (const q of D.b) { m.wear = q[9] === T.plain ? 0 : pw2; let c = [q[6], q[7], q[8]]; if (first && p.tint) c = col(p.tint); else if (p.tint && q[6] === D.b[0][6] && q[7] === D.b[0][7] && q[8] === D.b[0][8]) c = col(p.tint); first = false; m.layer = q[9] >= F0 ? T.metal : q[9]; m.em = q[10] && !pw && D.light && D.light.kind !== 'fire' ? 0 : q[10]; m.flags = q[10] && D.light?.kind === 'street' ? 64 : 0; const hx = (r & 1 ? q[4] : q[3]) / 2 * S, hy = (r & 1 ? q[3] : q[4]) / 2 * S, u = r === 0 ? q[0] : r === 1 ? -q[1] : r === 2 ? -q[0] : q[1], v = r === 0 ? q[1] : r === 1 ? q[0] : r === 2 ? -q[1] : -q[0]; m.box(X + u * S - hx, Y + v * S - hy, q[2] * S, X + u * S + hx, Y + v * S + hy, (q[2] + q[5]) * S, c); if (q[9] >= F0) { const px = X + u * S, py = Y + v * S, z0 = q[2] * S, z1 = (q[2] + q[5]) * S, li = pw || q[10] >= 1 ? Math.min(1, q[10]) : 0; if (r & 1) m.front(q[9], 1, px + (r === 1 ? -hx - .004 : hx + .004), py - hy, py + hy, z0, z1, r === 1 ? -1 : 1, 0, li); else m.front(q[9], 0, py + (r === 0 ? hy + .004 : -hy - .004), px - hx, px + hx, z0, z1, r === 0 ? 1 : -1, 0, li); } } m.em = 0; m.flags = 0; m.wear = 0; }
   // everything that grows, and the leaves that lie about: src/flora
-  grow(m, w, cx, cy);
+  m.thing = 0; grow(m, w, cx, cy);
   // paint on the ground
   m.cut = 0; m.flags = 6; m.layer = T.asphalt; for (const d of w.decalsIn(ox, oy, CH)) if (d.m !== undefined) { if (MARKS.includes(d.m)) { m.flags = SHINY.has(d.m) ? 6 : 2; m.mark(MARKS.indexOf(d.m), d.x - ox, d.y - oy, d.s || 1, d.a || 0, .014); m.flags = 6; m.layer = T.asphalt; } } else m.zp(.012, d.x - ox, d.x - ox + d.w, d.y - oy, d.y - oy + d.h, col(d.c));
   return { m, mat };

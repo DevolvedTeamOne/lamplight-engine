@@ -141,6 +141,8 @@ export const ptBR: Pack = {
     'How far the colors move. Lower keeps more of the painted look.': 'O quanto as cores se movem. Menos mantém mais do visual pintado.',
     'Brightness': 'Brilho',
     'Turn it up if nights are too dark to play.': 'Aumente se as noites forem escuras demais para jogar.',
+    'Outlines': 'Contornos',
+    'A black line around people, animals, vehicles and things, so that they stand out from what is behind them.': 'Uma linha preta em volta de pessoas, animais, veículos e coisas, para se destacarem do fundo.',
     'Highlight': 'Destaque',
     'Calms the picture down and marks what matters: a square ring for enemies, a dotted ring for friends, a yellow point on things you can use.': 'Acalma a imagem e marca o que importa: um anel quadrado para inimigos, um pontilhado para amigos, um ponto amarelo no que você pode usar.',
     'Camera': 'Câmera',

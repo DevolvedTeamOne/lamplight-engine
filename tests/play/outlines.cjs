@@ -1,0 +1,27 @@
+// The black outlines: around every figure, also where two overlap, none under the feet, on smoke or on the ground, and figures are easier to tell from what is behind them.
+const { play } = require('../play.cjs');
+play(async ({ ev, ok, page, shot }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  const r = await ev(() => {
+    api.newGame(); ui.hidden = true; g.flags.noFoes = g.flags.freezeClock = true; g.settings.shake = 0; gfx.force = 1; const p = g.player, gl = gfx.gl, W = gfx.W + 2, H = gfx.H + 2; g.people = []; g.animals = [];
+    // a row of figures on open ground, two of them one behind the other
+    let at = null; for (let r = 3; r < 60 && !at; r++) for (let a = 0; a < 6.28 && !at; a += .3) { const x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r; let free = true; for (let j = -4; j <= 4 && free; j++) for (let i = -4; i <= 4 && free; i++) free = !g.world.indoor(x + i, y + j) && !g.world.blocked?.(x + i, y + j, .3) && g.world.slide(x + i, y + j, .3).x === x + i; if (free) at = [x, y]; }
+    at ||= [p.x, p.y]; p.x = at[0]; p.y = at[1]; g.cam.x = p.x; g.cam.y = p.y; const put = (x, y, o = {}) => { const d = g.spawnFoe(p.x + x, p.y + y, { keep: true, ...o }); d.hold = true; d.vis = 1; return d; }; put(-2, 1); put(-2.35, .65); put(2, -1); put(0, 2.4); g.cut = { x: p.x, y: p.y, ht: 22 };
+    window.px = (fb, n) => { const b = new Uint8Array(W * H * 4); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, gfx.fb[fb]); gl.readBuffer(gl.COLOR_ATTACHMENT0 + n); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.readBuffer(gl.COLOR_ATTACHMENT0); return b; };
+    window.frame = (ink) => { gfx.ink = ink; window.nodraw = false; step(1, 1e-7); window.nodraw = true; };
+    const lum = (b, i) => { const f = [b[i], b[i + 1], b[i + 2]].map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), y = f[0] * .2126 + f[1] * .7152 + f[2] * .0722; return y > .008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y; }; // L* of CIELAB: 0 black, 100 white, as the eye counts steps
+    /** every place where a figure ends and something further away begins: how much the brightness jumps there. lost: less than 10 steps of 100 */
+    window.edges = (light) => { const id = px('g', 2), c = px('fin', 0), T = (i) => Math.max(0, id[i * 4 + 2] - 192), L = new Float32Array(W * H), R = { n: 0, lost: 0, sum: 0, pairs: 0, pairLost: 0, line: 0 }; for (let i = 0; i < W * H; i++) L[i] = lum(c, i * 4);
+      for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) { const i = y * W + x, a = T(i); if (!a) continue; for (const d of [1, -1, W]) { const q = i + d, b = T(q); if (b === a || b && !light[i] === !light[q]) continue; if (!light[i]) continue; const j = Math.max(Math.abs(L[i] - L[q]), Math.abs(L[q] - L[q + d])); R.n++; R.sum += j; if (j < 10) R.lost++; if (L[q] < 8) R.line++; if (b) { R.pairs++; if (j < 10) R.pairLost++; } } }
+      return R; };
+    const out = {}; for (const h of [13, 23.5]) for (const lv of [1, 4]) { gfx.force = lv; g.hour = h; step(40); frame(0); frame(0); const id = px('g', 2), all = new Uint8Array(W * H).map((_, i) => +(id[i * 4 + 2] > 192)), off = edges(all); frame(1); out[`${h}/${lv}`] = { off, on: edges(all) }; }
+    // under the feet, and smoke
+    gfx.force = 1; g.hour = 13; step(5); frame(0); const a0 = px('fin', 0); frame(0); const a = px('fin', 0); frame(1); const b = px('fin', 0), id = px('g', 2); let ground = 0, far = 0; for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) { const i = y * W + x; if (id[i * 4 + 2] > 50) continue; if (a0[i * 4] !== a[i * 4]) continue; /* a spark or a light that moves by itself */ const same = Math.abs(a[i * 4] - b[i * 4]) + Math.abs(a[i * 4 + 1] - b[i * 4 + 1]) < 13, /* the glow around a bright figure may move by one step */ near = [1, -1, W, -W].some((d) => id[(i + d) * 4 + 2] > 60); if (!same && !near) ground++; if (!same) far++; }
+    const was = gfx.ink; g.fx.parts.reset(); const P = g.fx.parts, tag = []; P.clear(); P.box([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 0, 0, 0, 1, 1, 1, '#fff'); tag.push(P.tag); P.reset(); P.indoor = 1; tag.push(P.tag); P.reset(); tag.push(P.tag); P.shadow = 0; tag.push(P.tag); P.solid = 1; tag.push(P.tag); P.dissolve = .5; tag.push(P.tag); P.clear(); gfx.ink = was;
+    return { out, ground, far, tag, err: gl.getError() };
+  });
+  for (const k in r.out) { const { off, on } = r.out[k], pc = (a, b) => Math.round(a / Math.max(1, b) * 100); console.log(`     ${k} (hour/light level): edges lost ${pc(off.lost, off.n)}% before, ${pc(on.lost, on.n)}% after; average step ${(off.sum / off.n).toFixed(1)} before, ${(on.sum / on.n).toFixed(1)} after; ${on.n} places`); ok(on.n > 200 && on.lost < on.n * .12 && on.lost < off.lost * .6, `${k}: figures stand out from what is behind them`); }
+  ok(r.far > 100 && r.ground < r.far * .01, `the ground away from figures stays as it was (${r.ground} of ${r.far} changed pixels)`); ok(!r.err, 'no error on the card');
+  const [a, b, c, smoke, solid, gone] = r.tag; ok(a === 2 && b === 5 && c === 4 && !smoke && solid === c && !gone, 'each thing has a number of its own, smoke and what is half gone have none: ' + r.tag);
+  const bit = await ev(() => { const out = []; ui.settings(); ui.screen.tab = 1; for (let i = 0; i < 3; i++) { ui.screen.rows().find((q) => q.label === 'Outlines').side(1); out.push(gfx.ink); } ui.closeAll(); return out; }); ok(String(bit) === '0,0.5,1', 'the setting: off, soft, strong ' + bit); await shot('outlines');
+});

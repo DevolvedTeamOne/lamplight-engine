@@ -141,6 +141,8 @@ export const de: Pack = {
     'How far the colors move. Lower keeps more of the painted look.': 'Wie weit sich die Farben verschieben. Weniger lässt mehr vom gemalten Bild.',
     'Brightness': 'Helligkeit',
     'Turn it up if nights are too dark to play.': 'Höher, wenn die Nächte zu dunkel zum Spielen sind.',
+    'Outlines': 'Umrisse',
+    'A black line around people, animals, vehicles and things, so that they stand out from what is behind them.': 'Eine schwarze Linie um Menschen, Tiere, Fahrzeuge und Dinge, damit sie sich vom Hintergrund abheben.',
     'Highlight': 'Hervorheben',
     'Calms the picture down and marks what matters: a square ring for enemies, a dotted ring for friends, a yellow point on things you can use.': 'Beruhigt das Bild und markiert, was zählt: ein eckiger Ring für Gegner, ein gepunkteter für Freunde, ein gelber Punkt an allem, was du benutzen kannst.',
     'Camera': 'Kamera',

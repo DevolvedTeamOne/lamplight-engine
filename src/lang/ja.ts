@@ -142,6 +142,8 @@ export const ja: Pack = {
     'How far the colors move. Lower keeps more of the painted look.': '色をどれだけ動かすか。低いほど元の絵に近くなります。',
     'Brightness': '明るさ',
     'Turn it up if nights are too dark to play.': '夜が暗すぎるときに上げてください。',
+    'Outlines': 'ふちどり',
+    'A black line around people, animals, vehicles and things, so that they stand out from what is behind them.': '人、動物、乗り物、物のまわりに黒い線を引き、背景から見分けやすくします。',
     'Highlight': '強調表示',
     'Calms the picture down and marks what matters: a square ring for enemies, a dotted ring for friends, a yellow point on things you can use.': '画面を落ち着かせ、大事なものに印をつけます。敵は四角い輪、味方は点線の輪、使える物は黄色い点です。',
     'Camera': 'カメラ',

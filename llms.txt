@@ -15,7 +15,7 @@ Start a game: `npm run new -- ../my-game --name "Moon Bus"` (Node 22 or newer). 
 
 ## Parts
 
-- [Picture](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/gfx.ts): Deferred lighting, coloured lamps, reflections in wet ground, outlines, roofs that open around the player
+- [Picture](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/gfx.ts): Deferred lighting, coloured lamps, reflections in wet ground, a black outline around every person, animal, vehicle and thing (`g.gfx.ink`, and a setting), roofs that open around the player
 - [Light and shadow](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/light/README.md): Shadows of sun, moon and lamps that soften with distance, lamps that see the world in 3D, light that bounces and takes on colour, relief read out of the pictures, sunlight through windows, wide glow.
 - [Trees and plants](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/flora/README.md): Twelve kinds of trees with their own outline, bark and leaves, bushes, crops, and a floor of grass, flowers, ferns, moss and fallen leaves that grows by itself.
 - [Worn and wet surfaces](https://github.com/DevolvedTeamOne/lamplight-engine/blob/main/src/patina/README.md): Walls, roofs and floors that age and get wet.

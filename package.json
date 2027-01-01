@@ -1,7 +1,7 @@
 {
   "name": "lamplight-engine",
   "productName": "Lamplight Engine",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "description": "A free engine for isometric open-world games with a retro look, made to be built on with AI agents. TypeScript and WebGL2, a whole game in one HTML file.",
   "homepage": "https://devolvedteamone.github.io/lamplight-engine/",

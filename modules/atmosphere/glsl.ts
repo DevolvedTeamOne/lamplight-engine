@@ -19,8 +19,11 @@ const FALL = `uniform vec3 uEd,uWd;uniform vec2 uEk;
 float fall(vec2 p,vec2 wo){vec2 w=p+wo-uW,q=vec2(dot(w,uWd.xy),dot(w,vec2(-uWd.y,uWd.x)));float d=dot(p,uEd.xy)+uEd.z+(nz(p*.012+wo*.012)-.5)*9.;return mix(uEk.y,uEk.x,smoothstep(-8.,6.,d))*mix(1.,.45+1.15*smoothstep(.3,.68,nz(vec2(q.x*.021-uTime*uWd.z*.016,q.y*.0045))),clamp(uWd.z*.34-.2,0.,1.));}
 `;
 /** fog and smoke: walk from the surface up towards the camera */
-export const volFS = (flow: boolean) => AIR + (flow ? '\n#define HF 1.75\n#define HD 1.7' : '\n#define HF 1.\n#define HD 1.') + (flow ? '\n#define FLOW\nuniform sampler2D uFlow;uniform float uSpray;\n' : '\n') + `uniform sampler2DShadow uSun;uniform mat4 uSM;uniform int uN;uniform float uHaze,uDens,uGlow;uniform vec3 uTint;out vec4 o;
-void main(){ivec2 i=ivec2(gl_FragCoord.xy*uF.w);float z=texelFetch(gz,i,0).r;o=vec4(0,0,0,1);if(z>=1.)return;vec3 P=unproj(vec2(i)+.5,z);float top=5.2;float L=min((top-P.z)/V.z,8.4);if(L<=.05)return;
+export const volFS = (flow: boolean) => AIR + (flow ? '\n#define HF 1.75\n#define HD 1.7' : '\n#define HF 1.\n#define HD 1.') + (flow ? '\n#define FLOW\nuniform sampler2D uFlow;uniform float uSpray;\n' : '\n') + `uniform sampler2DShadow uSun;uniform mat4 uSM;uniform int uN;uniform float uHaze,uDens,uGlow,uInk;uniform vec3 uTint;out vec4 o;
+void main(){ivec2 i=ivec2(gl_FragCoord.xy*uF.w);float z=texelFetch(gz,i,0).r;o=vec4(0,0,0,1);if(z>=1.)return;
+ // the black line around a thing is as deep in the fog as the thing, not as the ground behind it, or fog on the ground would swallow it
+ if(uInk>0.){float me=texelFetch(g2,i,0).b;ivec2 mx=ivec2(uRes)-1;for(int k=0;k<4;k++){ivec2 q=clamp(i+(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1)),ivec2(0),mx);float b=texelFetch(g2,q,0).b;if((b>.755||b>.3&&b<.45)&&abs(b-me)>.002)z=min(z,texelFetch(gz,q,0).r);}}
+ vec3 P=unproj(vec2(i)+.5,z);float top=5.2;float L=min((top-P.z)/V.z,8.4);if(L<=.05)return;
  float bd=bay(gl_FragCoord.xy+uCamS);float st=L/float(uN);vec3 C=vec3(0);float T=1.;vec2 wo=mod(uWOrg,1024.);
  for(int k=0;k<uN;k++){float t=(float(k)+bd)*st;vec3 p=P+V*t;vec2 uv=fuv(p.xy);vec4 f=texture(uFld,uv);if(f.r+f.g+f.b<.004&&uHaze<.004)continue;float in_=step(.5,f.a);vec2 w=p.xy+wo;
   float n=nz(w*.0156-uW*.0156*.8+p.z*vec2(.03,.021)),m=nz(w*.047-uW*.047*1.35-p.z*vec2(.05,-.04)+.37);

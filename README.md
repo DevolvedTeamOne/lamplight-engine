@@ -83,7 +83,7 @@ The browser tests need Playwright with a Chromium: `npm i --no-save playwright &
 
 | Part | Where | What it does |
 |---|---|---|
-| Picture | `src/gfx.ts`, `mesh.ts`, `parts.ts`, `draw.ts` | Deferred lighting, coloured lamps, reflections in wet ground, outlines, roofs that open around the player |
+| Picture | `src/gfx.ts`, `mesh.ts`, `parts.ts`, `draw.ts` | Deferred lighting, coloured lamps, reflections in wet ground, a black outline around every person, animal, vehicle and thing (`g.gfx.ink`, and a setting), roofs that open around the player |
 | Light and shadow | `src/light/` | Shadows of sun, moon and lamps that soften with distance, lamps that see the world in 3D, light that bounces and takes on colour, relief read out of the pictures, sunlight through windows, wide glow. Four levels, the lowest is the plain light. Its README says how to describe a lamp |
 | Trees and plants | `src/flora/` | Twelve kinds of trees with their own outline, bark and leaves, bushes, crops, and a floor of grass, flowers, ferns, moss and fallen leaves that grows by itself. Seasons, growth, fire and falling trees through two hooks. All drawn in code. `npm run build -- examples/forest` shows every kind |
 | Worn and wet surfaces | [`src/patina/`](src/patina/README.md) | Walls, roofs and floors that age and get wet. No two bricks or boards in a row look the same, paint peels, metal rusts, plaster falls, stone cracks, wood greys, moss grows where it is damp, and rain darkens walls that then dry slowly. `g.patina = {}` in `prepare` turns it on, `age` on a building says how old it is. `npm run build -- examples/surfaces` shows every material |
@@ -200,7 +200,7 @@ Lists of the engine take additions from any file of a game, so nothing in `src/`
 
 `save()` returns plain JSON and `load()` gets it back. Handle missing fields in `load()`, so old saves keep working. An error inside a module is caught, counted in `g.errs` and logged the first three times, and the game goes on. The tests fail on it.
 
-Draw things in `draw(g)` by adding boxes, balls, cylinders and cones to `g.fx.parts`, and lamps with `g.fx.light()`. `human()`, `beast()` and `weapon()` in `src/rig.ts` do that for bodies.
+Draw things in `draw(g)` by adding boxes, balls, cylinders and cones to `g.fx.parts`, and lamps with `g.fx.light()`. `human()`, `beast()` and `weapon()` in `src/rig.ts` do that for bodies. Call `P.reset()` before each thing: it then gets a black outline of its own. What has `P.shadow = 0` counts as light or smoke and gets none.
 
 A screen is `{ id, draw, update }`, opened with `g.ui.open()`. Use `text`, `icon`, `rect`, `paper`, `frame` and `prompts` from `src/pix.ts`, and `inp.nav`, `inp.ok`, `inp.back` for input, which already merge controller, keys and mouse. For a plain list with details beside it, use `menu()` from `src/menu.ts`.
 

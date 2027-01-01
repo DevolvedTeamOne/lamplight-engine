@@ -2,6 +2,13 @@
 
 What was added, what was fixed, and what an older game has to do to take it in. What is new since the last version stands in `changes/`.
 
+## 1.8.0
+
+People, animals and things no longer melt into what is behind them.
+
+- **Added:** black outlines. People, animals, foes, vehicles and loose things have a line of their own around them, also where two overlap, and furniture and other things that stand in the world have a slightly softer one. Ground, walls, plants, rain, smoke and light have none. The line lies outside of the thing, so thin arms keep their colour, and it leaves out the feet. On a dark background, where a black line is lost, the edge of the thing catches a little light instead. In fog the line is as faint as the thing it belongs to, so fog hides what it hid before. Players choose Off, Soft or Strong under Settings, Picture.
+- **To upgrade:** nothing breaks, and old saves load. The outlines are on. A game that does not want them sets `OPTIONS.find((o) => o.key === 'lines').start = 0` before `boot()`. What a module draws gets its line by itself when it calls `P.reset()` before each thing, as most do; call `P.next()` between things drawn in one go, or they share one line. What is drawn with `P.shadow = 0` counts as light or smoke and has no line; `P.solid = 1` gives it one. A game with outlines of its own in `src/gfx.ts` and `src/parts.ts` has to choose: take these and drop its own, or keep its own and set this option to 0, since both together draw two lines.
+
 ## 1.7.0
 
 For games seen from high up, and for games with painted pictures.

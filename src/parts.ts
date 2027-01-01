@@ -34,8 +34,13 @@ export class Parts {
   n = [0, 0, 0, 0];
   // state applied to every part added next
   indoor = 0; dissolve = 0; flash = 0; shadow = 1; tint: number[] | null = null; tintK = 0; layer = 1; em = 0; /** added to every height, for drawing another level; reset() leaves it alone */ lift = 0;
-  clear() { this.lift = 0; this.n[0] = this.n[1] = this.n[2] = this.n[3] = 0; this.reset(); }
-  /** flash = 2 together with shadow = 0: no outline either, for smoke and dust */ reset() { this.indoor = 0; this.dissolve = 0; this.flash = 0; this.shadow = 1; this.tint = null; this.tintK = 0; this.layer = 1; this.em = 0; }
+  /** 1: gets its outline though it throws no shadow. What throws none is light, smoke or a mark, and has none */ solid = 0;
+  /** Which thing the parts belong to, 1 to 62. Each thing gets a line of its own around it, also where two overlap. reset() goes on to the next one; whoever draws several things without it calls next() between them */
+  private who = 1; private count = 0;
+  next() { const n = this.n[0] + this.n[1] + this.n[2] + this.n[3]; if (n !== this.count) { this.count = n; this.who = this.who % 62 + 1; } }
+  /** how the card is told: indoors or not, and twice the number of the thing. 0 for what has no line: things half gone would be all line */ get tag() { return +this.indoor + (this.dissolve > .02 || !this.shadow && !this.solid ? 0 : this.who * 2); }
+  clear() { this.who = 1; this.count = 0; this.lift = 0; this.n[0] = this.n[1] = this.n[2] = this.n[3] = 0; this.reset(); }
+  /** flash = 2 together with shadow = 0: no outline either, for smoke and dust */ reset() { this.next(); this.solid = 0; this.indoor = 0; this.dissolve = 0; this.flash = 0; this.shadow = 1; this.tint = null; this.tintK = 0; this.layer = 1; this.em = 0; }
   private grow(k: number) { const o = this.buf[k], b = new Float32Array(o.length * 2); b.set(o); return this.buf[k] = b; }
   add(k: number, m: Frame, c: C, em = this.em, layer = this.layer) {
     let b = this.buf[k]; const i = this.n[k]++ * STRIDE; if (i + STRIDE > b.length) b = this.grow(k);
@@ -46,12 +51,12 @@ export class Parts {
   private rest(b: Float32Array, i: number, c: C, em: number, layer: number) {
     const q = typeof c === 'string' ? col(c) : c, t = this.tint, K = t ? this.tintK : 0;
     b[i + 12] = t ? q[0] + (t[0] - q[0]) * K : q[0]; b[i + 13] = t ? q[1] + (t[1] - q[1]) * K : q[1]; b[i + 14] = t ? q[2] + (t[2] - q[2]) * K : q[2]; b[i + 15] = em;
-    b[i + 16] = layer; b[i + 17] = this.indoor; b[i + 18] = this.dissolve; b[i + 19] = this.flash + (this.shadow ? 0 : 2);
+    b[i + 16] = layer; b[i + 17] = this.tag; b[i + 18] = this.dissolve; b[i + 19] = this.flash + (this.shadow ? 0 : 2);
   }
   /** Puts parts here that were made in a frame of their own, such as the body of a car that is kept from one frame to the next. `kept` is another Parts, or a copy of its lists.
    * Colour, glow and layer are the kept ones (`tint` changes nothing here); indoor, dissolve, flash, shadow and lift are those of now */
   stamp(F: Frame, kept: { n: number[]; buf: Float32Array[] }) {
-    const a0 = F[0], a1 = F[1], a2 = F[2], b0 = F[3], b1 = F[4], b2 = F[5], c0 = F[6], c1 = F[7], c2 = F[8], x0 = F[9], y0 = F[10], z0 = F[11] + this.lift, room = this.indoor, gone = this.dissolve, lit = this.flash + (this.shadow ? 0 : 2);
+    const a0 = F[0], a1 = F[1], a2 = F[2], b0 = F[3], b1 = F[4], b2 = F[5], c0 = F[6], c1 = F[7], c2 = F[8], x0 = F[9], y0 = F[10], z0 = F[11] + this.lift, room = this.tag, gone = this.dissolve, lit = this.flash + (this.shadow ? 0 : 2);
     for (let k = 0; k < 4; k++) {
       const q = kept.buf[k], end = kept.n[k] * STRIDE; if (!end) continue; let b = this.buf[k], i = this.n[k] * STRIDE; while (i + end > b.length) b = this.grow(k); this.n[k] += kept.n[k];
       for (let o = 0; o < end; o += STRIDE, i += STRIDE) {

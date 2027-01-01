@@ -142,6 +142,8 @@ export const ru: Pack = {
     'How far the colors move. Lower keeps more of the painted look.': 'Как далеко сдвигаются цвета. Меньше сохраняет больше от рисунка.',
     'Brightness': 'Яркость',
     'Turn it up if nights are too dark to play.': 'Прибавьте, если ночью ничего не видно.',
+    'Outlines': 'Контуры',
+    'A black line around people, animals, vehicles and things, so that they stand out from what is behind them.': 'Чёрная линия вокруг людей, животных, машин и вещей, чтобы они выделялись на фоне.',
     'Highlight': 'Выделение',
     'Calms the picture down and marks what matters: a square ring for enemies, a dotted ring for friends, a yellow point on things you can use.': 'Успокаивает картинку и отмечает важное: квадратное кольцо у врагов, точечное у друзей, жёлтая точка на том, что можно использовать.',
     'Camera': 'Камера',
